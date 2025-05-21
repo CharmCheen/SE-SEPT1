@@ -1,7 +1,11 @@
 package cn.edu.whut.sept.zuul;
 
-public class QuitCommand extends Command
+/**
+ * 退出命令类，处理游戏退出
+ */
+public class QuitCommand extends AbstractCommand
 {
+    @Override
     public boolean execute(Game game)
     {
         if(hasSecondWord()) {

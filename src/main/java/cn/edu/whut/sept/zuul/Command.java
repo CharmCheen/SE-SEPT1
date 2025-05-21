@@ -1,28 +1,16 @@
 package cn.edu.whut.sept.zuul;
 
-public abstract class Command
+/**
+ * 命令类，现在继承了AbstractCommand
+ * 保留此类是为了向后兼容
+ */
+public abstract class Command extends AbstractCommand
 {
-    private String secondWord;
-
+    /**
+     * 构造一个新命令
+     */
     public Command()
     {
-        secondWord = null;
+        super();
     }
-
-    public String getSecondWord()
-    {
-        return secondWord;
-    }
-
-    public boolean hasSecondWord()
-    {
-        return secondWord != null;
-    }
-
-    public void setSecondWord(String secondWord)
-    {
-        this.secondWord = secondWord;
-    }
-
-    public abstract boolean execute(Game game);
 }
