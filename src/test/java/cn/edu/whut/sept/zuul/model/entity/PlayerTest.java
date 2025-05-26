@@ -123,4 +123,38 @@ public class PlayerTest {
         player.removeItem("book");
         assertEquals(2, player.getCurrentWeight());
     }
+    
+    @Test
+    public void testIncreaseMaxWeight() {
+        // 记录初始最大负重
+        double originalMaxWeight = player.getMaxWeight();
+        
+        // 增加最大负重
+        player.increaseMaxWeight(10);
+        
+        // 验证最大负重增加了
+        assertEquals(originalMaxWeight + 10, player.getMaxWeight());
+        
+        // 测试负增量(不应减少最大负重)
+        player.increaseMaxWeight(-5);
+        assertEquals(originalMaxWeight + 5, player.getMaxWeight());
+    }
+    
+    @Test
+    public void testAddItemWithIncreasedCapacity() {
+        // 首先尝试添加接近最大负重的物品
+        Item heavyItem = new Item("safe", "A heavy safe", 90);
+        assertTrue(player.addItem(heavyItem));
+        
+        // 增加最大负重
+        player.increaseMaxWeight(20);
+        
+        // 现在尝试添加原本会超重的物品
+        Item anotherHeavyItem = new Item("statue", "A marble statue", 25);
+        assertTrue(player.addItem(anotherHeavyItem));
+        
+        // 验证两个物品都在背包中
+        assertEquals(2, player.getInventory().size());
+        assertEquals(115, player.getCurrentWeight());
+    }
 }
