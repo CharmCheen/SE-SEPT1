@@ -3,6 +3,7 @@ package cn.edu.whut.sept.zuul.model.service;
 import cn.edu.whut.sept.zuul.model.entity.Item;
 import cn.edu.whut.sept.zuul.model.entity.Player;
 import cn.edu.whut.sept.zuul.model.entity.Room;
+import cn.edu.whut.sept.zuul.model.entity.TransportRoom;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,18 +28,23 @@ public class GameServiceImpl implements GameService {
     public void initGame() {
         // 创建房间
         Room outside, theater, pub, lab, office;
+        TransportRoom magicRoom;
         
-        // create the rooms
+        // 创建普通房间
         outside = new Room("outside the main entrance of the university");
         theater = new Room("in a lecture theater");
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
         
-        // initialise room exits
+        // 创建传送房间
+        magicRoom = new TransportRoom("in a mysterious magic room");
+        
+        // 初始化普通房间出口
         outside.setExit("east", theater);
         outside.setExit("south", lab);
         outside.setExit("west", pub);
+        outside.setExit("north", magicRoom); // 添加通往传送房间的出口
 
         theater.setExit("west", outside);
 
@@ -49,7 +55,16 @@ public class GameServiceImpl implements GameService {
 
         office.setExit("west", lab);
         
-        // add items to rooms
+        // 设置传送房间的目标房间
+        magicRoom.addDestination(pub);      // 先添加pub
+        magicRoom.addDestination(lab);      // 再添加lab  
+        magicRoom.addDestination(office);   // 再添加office
+        magicRoom.addDestination(theater);  // 最后添加theater
+        
+        // 设置传送房间的出口（这些出口只是显示用，实际走任何方向都会触发随机传送）
+        magicRoom.setExit("south", outside);
+        
+        // 添加物品到房间
         outside.addItem(new Item("bench", "A wooden bench to sit on", 50));
         outside.addItem(new Item("tree", "A tall oak tree", 500));
         
@@ -65,7 +80,11 @@ public class GameServiceImpl implements GameService {
         office.addItem(new Item("desk", "An office desk", 80));
         office.addItem(new Item("pen", "A ballpoint pen", 1));
         
-        // create player in the starting room
+        // 添加物品到传送房间
+        magicRoom.addItem(new Item("crystal", "A glowing magical crystal", 5));
+        magicRoom.addItem(new Item("potion", "A mysterious potion", 1));
+        
+        // 创建玩家并放置在起始房间
         player = new Player(outside, PLAYER_MAX_WEIGHT);
     }
     
@@ -81,12 +100,20 @@ public class GameServiceImpl implements GameService {
     
     @Override
     public boolean goRoom(String direction) {
-        Room nextRoom = player.getCurrentRoom().getExit(direction);
+        Room currentRoom = player.getCurrentRoom();
+        Room nextRoom = currentRoom.getExit(direction);
+        
         if (nextRoom == null) {
             return false;
         }
         
         player.setCurrentRoom(nextRoom);
+        
+        // 如果进入了传送房间，立即触发传送效果
+        if (isInTransportRoom()) {
+            transportPlayer();
+        }
+        
         return true;
     }
     
@@ -188,5 +215,39 @@ public class GameServiceImpl implements GameService {
     @Override
     public String getPlayerName() {
         return "Explorer"; // 目前是硬编码的名字，可以改进为可配置
+    }
+
+    @Override
+    public boolean isInTransportRoom() {
+        return player.getCurrentRoom() instanceof TransportRoom;
+    }
+
+    @Override
+    public String transportPlayer() {
+        Room currentRoom = player.getCurrentRoom();
+        
+        if (!(currentRoom instanceof TransportRoom)) {
+            return "You are not in a transport room.";
+        }
+        
+        TransportRoom transportRoom = (TransportRoom) currentRoom;
+        
+        // 打印所有可能的传送目的地，帮助调试
+        List<Room> destinations = transportRoom.getDestinations();
+        System.out.println("DEBUG: 所有可能的传送目的地:");
+        for (int i = 0; i < destinations.size(); i++) {
+            System.out.println("  - " + i + ": " + destinations.get(i).getName());
+        }
+        
+        Room destination = transportRoom.transportPlayer(player);
+        
+        if (destination == null) {
+            return "The transport room failed to transport you.";
+        }
+        
+        // 清空历史记录，防止返回
+        player.clearHistory();
+        
+        return "You were magically transported to " + destination.getName() + "!";
     }
 }

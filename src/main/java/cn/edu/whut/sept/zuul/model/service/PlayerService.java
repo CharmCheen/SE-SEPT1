@@ -76,4 +76,11 @@ public interface PlayerService {
      * @return 背包描述
      */
     String getInventoryString(Player player);
+    
+    /**
+     * 清空玩家的移动历史记录
+     * 
+     * @param player 玩家
+     */
+    void clearHistory(Player player);
 }

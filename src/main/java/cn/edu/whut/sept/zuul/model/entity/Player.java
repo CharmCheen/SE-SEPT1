@@ -173,4 +173,12 @@ public class Player {
     public void setName(String name) {
         this.name = name;
     }
+    
+    /**
+     * 清空玩家的移动历史记录
+     * 当玩家通过传送房间移动后，不应该能够返回
+     */
+    public void clearHistory() {
+        history.clear();
+    }
 }

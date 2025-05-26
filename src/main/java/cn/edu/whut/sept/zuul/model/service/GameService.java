@@ -113,4 +113,18 @@ public interface GameService {
      * @return 玩家名称
      */
     String getPlayerName();
+    
+    /**
+     * 检查当前房间是否是传送房间
+     * 
+     * @return 如果是传送房间则返回true，否则返回false
+     */
+    boolean isInTransportRoom();
+    
+    /**
+     * 尝试从传送房间传送玩家
+     * 
+     * @return 传送结果信息
+     */
+    String transportPlayer();
 }
