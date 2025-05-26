@@ -1,4 +1,4 @@
-package cn.edu.whut.sept.zuul;
+package cn.edu.whut.sept.zuul.controller.commands;
 
 /**
  * 抽象命令类，提供ICommand接口的基本实现
