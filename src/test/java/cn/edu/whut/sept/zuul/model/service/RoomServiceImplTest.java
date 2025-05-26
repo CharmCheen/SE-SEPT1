@@ -21,12 +21,11 @@ public class RoomServiceImplTest {
         testRoom = roomService.createRoom("Test Room");
         testItem = new Item("key", "A golden key", 1);
     }
-    
-    @Test
+      @Test
     public void testCreateRoom() {
         Room room = roomService.createRoom("New Room");
         assertNotNull(room);
-        assertEquals("New Room", room.getShortDescription());
+        assertEquals("New Room", room.getName());
     }
     
     @Test

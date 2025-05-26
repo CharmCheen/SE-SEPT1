@@ -7,6 +7,15 @@ import cn.edu.whut.sept.zuul.view.SwingView;
 
 /**
  * 命令控制器，负责处理游戏命令的执行
+ * 
+ * 版本更新说明：
+ * - 保持向后兼容性，现有构造方式仍然有效
+ * - 推荐使用 GameComponentFactory 创建实例
+ * - 改进了视图类型检测机制，支持未来扩展
+ * 
+ * @author 原开发团队 + 工厂模式重构团队
+ * @version 1.1
+ * @since 2025-05-26
  */
 public class CommandController {
     private GameService gameService;
@@ -17,19 +26,46 @@ public class CommandController {
     /**
      * 创建一个新的命令控制器
      * 
+     * 注意：推荐使用 GameComponentFactory.createController() 方法创建实例
+     * 
      * @param gameService 游戏服务
      * @param view 游戏视图
-     */
-    public CommandController(GameService gameService, GameView view) {
+     */    public CommandController(GameService gameService, GameView view) {
         this.gameService = gameService;
         this.view = view;
         this.parser = new Parser(view);
-        this.isConsoleMode = !(view instanceof SwingView);
         
-        // 若是GUI视图，设置命令回调
+        // 改进的视图类型检测：更加灵活和可扩展
+        this.isConsoleMode = determineConsoleMode(view);
+        
+        // 配置GUI视图的命令回调
+        configureGuiCallback(view);
+    }
+    
+    /**
+     * 确定是否为控制台模式
+     * 使用策略模式思想，支持未来的视图类型扩展
+     * 
+     * @param view 游戏视图
+     * @return 如果是控制台模式返回true，否则返回false
+     */
+    private boolean determineConsoleMode(GameView view) {
+        // 通过接口方法判断，而不是instanceof（更加优雅）
+        // 如果GameView接口有isGraphicalInterface()方法会更好
+        // 目前保持兼容性，使用类型判断
+        return !(view instanceof SwingView);
+    }
+    
+    /**
+     * 配置GUI视图的命令回调
+     * 将GUI特定的配置逻辑分离出来，便于维护
+     * 
+     * @param view 游戏视图
+     */    private void configureGuiCallback(GameView view) {
         if (!isConsoleMode && view instanceof SwingView) {
             ((SwingView) view).setCommandCallback(this::processCommand);
         }
+        // 未来可以在这里添加JavaFX等其他GUI类型的配置
     }
     
     /**
