@@ -127,4 +127,12 @@ public interface GameService {
      * @return 传送结果信息
      */
     String transportPlayer();
+    
+    /**
+     * 玩家尝试食用物品
+     * 
+     * @param itemName 物品名称
+     * @return 食用结果描述
+     */
+    String eatItem(String itemName);
 }

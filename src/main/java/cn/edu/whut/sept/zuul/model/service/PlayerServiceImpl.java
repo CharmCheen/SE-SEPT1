@@ -72,7 +72,8 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public void clearHistory(Player player) {
-        
-        throw new UnsupportedOperationException("Unimplemented method 'clearHistory'");
+        if (player != null) {
+            player.clearHistory();
+        }
     }
 }

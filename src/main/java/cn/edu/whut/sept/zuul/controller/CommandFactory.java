@@ -27,6 +27,7 @@ public class CommandFactory {
         registerCommand("drop", DropCommand.class);
         registerCommand("inventory", InventoryCommand.class);
         registerCommand("switch", SwitchViewCommand.class);  // 添加switch命令
+        registerCommand("eat", EatCommand.class);  // 添加eat命令
         // 可在此注册更多命令
     }
     

@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul.model.service;
 
 import cn.edu.whut.sept.zuul.model.entity.Item;
+import cn.edu.whut.sept.zuul.model.entity.MagicCookie;
 import cn.edu.whut.sept.zuul.model.entity.Player;
 import cn.edu.whut.sept.zuul.model.entity.Room;
 import cn.edu.whut.sept.zuul.model.entity.TransportRoom;
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * GameService接口的实现类，提供游戏核心功能
@@ -77,12 +79,25 @@ public class GameServiceImpl implements GameService {
         lab.addItem(new Item("computer", "A desktop computer", 25));
         lab.addItem(new Item("book", "A programming textbook", 2));
         
-        office.addItem(new Item("desk", "An office desk", 80));
+        office.addItem(new Item("desk", "An office desk", 50));
         office.addItem(new Item("pen", "A ballpoint pen", 1));
         
         // 添加物品到传送房间
         magicRoom.addItem(new Item("crystal", "A glowing magical crystal", 5));
         magicRoom.addItem(new Item("potion", "A mysterious potion", 1));
+        
+        // 随机在一个房间中添加魔法饼干
+        List<Room> allRooms = new ArrayList<>();
+        allRooms.add(theater);
+        allRooms.add(pub);
+        allRooms.add(lab);
+        allRooms.add(office);
+        allRooms.add(magicRoom);
+        
+        Random random = new Random();
+        Room selectedRoom = allRooms.get(random.nextInt(allRooms.size()));
+        selectedRoom.addItem(new MagicCookie());
+        System.out.println("DEBUG: Magic cookie added to " + selectedRoom.getName());
         
         // 创建玩家并放置在起始房间
         player = new Player(outside, PLAYER_MAX_WEIGHT);
@@ -249,5 +264,28 @@ public class GameServiceImpl implements GameService {
         player.clearHistory();
         
         return "You were magically transported to " + destination.getName() + "!";
+    }
+    
+    @Override
+    public String eatItem(String itemName) {
+        // 从玩家背包中查找物品
+        Item item = player.removeItem(itemName);
+        
+        if (item == null) {
+            return "You don't have a " + itemName + " to eat!";
+        }
+        
+        // 检查是否是魔法饼干
+        if (item instanceof MagicCookie) {
+            MagicCookie cookie = (MagicCookie) item;
+            int increase = cookie.getWeightIncrease();
+            cookie.use(player);
+            return "You ate the magic cookie. Your carrying capacity increased by " 
+                   + increase + "kg! New capacity: " + player.getMaxWeight() + "kg.";
+        } else {
+            // 不是魔法饼干，不能食用
+            player.addItem(item); // 将物品放回背包
+            return "You can't eat the " + itemName + "!";
+        }
     }
 }
