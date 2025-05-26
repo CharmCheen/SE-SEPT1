@@ -46,11 +46,10 @@ public class RoomServiceImpl implements RoomService {
             return room.getItems();
         }
         return null;
-    }
-      @Override
+    }      @Override
     public String getShortDescription(Room room) {
         if (room != null) {
-            return room.getBasicDescription();
+            return room.getName();
         }
         return "";
     }
