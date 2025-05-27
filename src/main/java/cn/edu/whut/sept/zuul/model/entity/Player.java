@@ -95,15 +95,14 @@ public class Player {
         }
         return null;
     }
-    
-    /**
+      /**
      * 获取背包中物品的描述
      * 
      * @return 背包物品描述
      */
     public String getInventoryString() {
         if (inventory.isEmpty()) {
-            return "You are not carrying anything.";
+            return "Your inventory is empty.";
         }
         
         StringBuilder sb = new StringBuilder();
@@ -111,7 +110,8 @@ public class Player {
         
         for (Item item : inventory) {
             sb.append("\n  ").append(item.getName())
-              .append(" (").append(item.getWeight()).append("kg)");
+              .append(" (").append(item.getDescription())
+              .append(", weight: ").append(item.getWeight()).append("kg)");
         }
         
         sb.append("\nTotal weight: ").append(currentWeight)
