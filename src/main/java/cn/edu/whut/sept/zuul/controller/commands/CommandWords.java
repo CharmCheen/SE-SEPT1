@@ -19,10 +19,10 @@ public class CommandWords {
         validCommands.add("quit");
         validCommands.add("help");
         validCommands.add("look");
-        validCommands.add("back");
-        validCommands.add("take");
+        validCommands.add("back");        validCommands.add("take");
         validCommands.add("drop");
         validCommands.add("inventory");
+        validCommands.add("items");  // 添加items命令
         validCommands.add("switch");  // 添加switch命令
         // 可在此添加更多命令
     }

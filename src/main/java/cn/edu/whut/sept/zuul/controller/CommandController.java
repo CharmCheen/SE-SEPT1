@@ -67,20 +67,34 @@ public class CommandController {
         }
         // 未来可以在这里添加JavaFX等其他GUI类型的配置
     }
-    
-    /**
+      /**
      * 开始游戏的主循环
      */
     public void play() {
         // 初始化视图
-        view.initialize();
-        
-        // 显示欢迎信息和起始房间描述
+        view.initialize();        // 显示欢迎信息
         view.showWelcome();
-        view.showMessage(gameService.getCurrentRoomDescription());
         
-        // 更新视图显示
-        updateGameView();
+        // 获取当前房间描述（只调用一次）
+        String roomDescription = gameService.getCurrentRoomDescription();
+        
+        // 更新视图显示（使用获取到的描述）
+        view.updateRoomView(
+            gameService.getCurrentRoomName(),
+            roomDescription,
+            gameService.getCurrentRoomExits(),
+            gameService.getCurrentRoomItems()
+        );
+        
+        view.updatePlayerView(
+            gameService.getPlayerName(),
+            gameService.getPlayerItems(),
+            gameService.getPlayerCurrentWeight(),
+            gameService.getPlayerMaxWeight()
+        );
+        
+        // 显示房间描述消息（为了兼容旧的测试）
+        view.showMessage(roomDescription);
         
         // 如果是控制台模式，启动命令处理循环
         if (isConsoleMode) {

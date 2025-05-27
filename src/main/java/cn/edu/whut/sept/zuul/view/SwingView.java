@@ -285,14 +285,13 @@ public class SwingView implements GameView {
         showMessage("Type 'help' if you need help.");
         showMessage("");
     }
-    
-    @Override
+      @Override
     public void showHelp() {
         showMessage("You are lost. You are alone. You wander");
         showMessage("around at the university.");
         showMessage("");
         showMessage("Your command words are:");
-        showMessage("   go quit help look back take drop inventory switch");
+        showMessage("   go quit help look back take drop inventory items switch");
         showMessage("   (try 'switch console' to change to text interface)");
         showMessage("");
     }

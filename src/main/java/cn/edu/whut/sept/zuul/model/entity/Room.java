@@ -115,17 +115,18 @@ public class Room {
     /**
      * 获取房间的详细描述，包括描述、出口和物品
      * @return 房间的详细描述
-     */
-    public String getLongDescription() {
+     */    public String getLongDescription() {
         String returnString = getBasicDescription();
         returnString += "\n" + getExitString();
         
         // 添加物品描述
         if (!items.isEmpty()) {
-            returnString += "\nItems in the room:";
+            returnString += "\nItems in this room:";
             for (Item item : items) {
                 returnString += "\n  " + item.getName() + " (" + item.getDescription() + ", " + item.getWeight() + "kg)";
             }
+        } else {
+            returnString += "\nNo items in this room";
         }
         
         return returnString;

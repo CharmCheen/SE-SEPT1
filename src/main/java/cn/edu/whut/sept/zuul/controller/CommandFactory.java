@@ -17,8 +17,7 @@ public class CommandFactory {
      * 私有构造函数，初始化命令映射
      */
     private CommandFactory() {
-        commandMap = new HashMap<>();
-        registerCommand("go", GoCommand.class);
+        commandMap = new HashMap<>();        registerCommand("go", GoCommand.class);
         registerCommand("help", HelpCommand.class);
         registerCommand("quit", QuitCommand.class);
         registerCommand("look", LookCommand.class);
@@ -26,6 +25,7 @@ public class CommandFactory {
         registerCommand("take", TakeCommand.class);
         registerCommand("drop", DropCommand.class);
         registerCommand("inventory", InventoryCommand.class);
+        registerCommand("items", ItemsCommand.class);  // 添加items命令
         registerCommand("switch", SwitchViewCommand.class);  // 添加switch命令
         registerCommand("eat", EatCommand.class);  // 添加eat命令
         // 可在此注册更多命令
