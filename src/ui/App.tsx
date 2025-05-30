@@ -1,34 +1,43 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
 import './App.css'
+import PageRouter from './router/PageRouter'
+import MainLayout from './layouts/MainLayout'
+// import LoginPage from './pages/Auth/LoginPage'
+// import RegisterPage from './pages/Auth/RegisterPage'
+// import { getCurrentUser, logout } from './utils/auth'
+// import React, { useState } from 'react'
 
 function App() {
-  const [count, setCount] = useState(0)
+  // const [user, setUser] = useState(getCurrentUser());
+  // const [showRegister, setShowRegister] = useState(false);
+
+  // if (!user) {
+  //   return (
+  //     <div className='app'>
+  //       {showRegister ? (
+  //         <RegisterPage onRegister={() => setShowRegister(false)} />
+  //       ) : (
+  //         <LoginPage onLogin={() => setUser(getCurrentUser())} />
+  //       )}
+  //       <div style={{textAlign:'center',marginTop:12}}>
+  //         {showRegister ? (
+  //           <span style={{color:'#1976d2',cursor:'pointer'}} onClick={()=>setShowRegister(false)}>已有账号？去登录</span>
+  //         ) : (
+  //           <span style={{color:'#1976d2',cursor:'pointer'}} onClick={()=>setShowRegister(true)}>没有账号？去注册</span>
+  //         )}
+  //       </div>
+  //     </div>
+  //   )
+  // }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className='app'>
+      <div style={{position:'absolute',top:10,right:20}}>
+        <span style={{color:'#1976d2',cursor:'pointer'}} onClick={()=>{logout();setUser(null)}}>退出登录</span>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+      <MainLayout>
+        <PageRouter />
+      </MainLayout>
+    </div>
   )
 }
 

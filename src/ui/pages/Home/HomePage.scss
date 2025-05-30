@@ -1,0 +1,34 @@
+.HomePage {
+  width: 100%;
+  height: 100%;
+  padding: 32px 0;
+  background-image: url('../../assets/background.png');
+  background-blend-mode: overlay;
+  background-position: center;
+  background-size: cover;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  .zuul-image{
+    margin-bottom: 32px;
+    height: 78px;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px 0 rgba(0,0,0,0.10);
+  }
+  .home-card{
+    padding: 32px 24px;
+    border-radius: none;
+    box-shadow:none;
+    min-width: 320px;
+    max-width: 420px;
+    height: max-content;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: transparent;
+    margin-bottom: 300px;
+  }
+}
