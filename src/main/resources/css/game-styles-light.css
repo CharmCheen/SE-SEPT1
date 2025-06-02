@@ -1,0 +1,428 @@
+/* =======================================================
+   Game Styles - Light Theme
+   Modern and Clean Light UI for Zuul Game
+======================================================= */
+
+/* Root variables for light theme */
+:root {
+    /* Light Color Palette */
+    -fx-primary-bg: #ffffff;
+    -fx-secondary-bg: #f8f9fa;
+    -fx-tertiary-bg: #e9ecef;
+    -fx-accent-color: #007bff;
+    -fx-accent-hover: #0056b3;
+    -fx-success-color: #28a745;
+    -fx-warning-color: #ffc107;
+    -fx-danger-color: #dc3545;
+    -fx-info-color: #17a2b8;
+    
+    /* Text Colors */
+    -fx-text-primary: #212529;
+    -fx-text-secondary: #6c757d;
+    -fx-text-muted: #868e96;
+    -fx-text-inverse: #ffffff;
+    
+    /* Border and Shadow */
+    -fx-border-color: #dee2e6;
+    -fx-border-focus: #80bdff;
+    -fx-shadow-light: rgba(0, 0, 0, 0.1);
+    -fx-shadow-medium: rgba(0, 0, 0, 0.15);
+    -fx-shadow-heavy: rgba(0, 0, 0, 0.25);
+}
+
+/* Main Container */
+.main-container {
+    -fx-background-color: -fx-primary-bg;
+    -fx-padding: 20;
+    -fx-spacing: 15;
+}
+
+/* Game Title */
+.game-title {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-text-primary;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 5, 0, 0, 2);
+    -fx-padding: 0 0 20 0;
+    -fx-alignment: center;
+}
+
+/* Room Information Section */
+.room-info-section {
+    -fx-background-color: -fx-secondary-bg;
+    -fx-background-radius: 12;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 20;
+    -fx-spacing: 15;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 8, 0, 0, 2);
+}
+
+/* Room Name */
+.room-name {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-accent-color;
+    -fx-padding: 10;
+    -fx-background-color: -fx-primary-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-alignment: center;
+}
+
+/* Room Description */
+.room-description {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 16px;
+    -fx-text-fill: -fx-text-secondary;
+    -fx-wrap-text: true;
+    -fx-padding: 15;
+    -fx-background-color: -fx-primary-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-line-spacing: 2;
+}
+
+/* Exits Section */
+.exits-section {
+    -fx-background-color: -fx-primary-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-spacing: 10;
+}
+
+.exits-label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-text-primary;
+}
+
+.exits-list {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: -fx-text-secondary;
+    -fx-wrap-text: true;
+}
+
+/* Mini Map */
+.mini-map-container {
+    -fx-background-color: -fx-primary-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 4, 0, 0, 1);
+}
+
+.mini-map-title {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-text-primary;
+    -fx-padding: 0 0 10 0;
+}
+
+.mini-map-canvas {
+    -fx-border-color: -fx-border-color;
+    -fx-border-width: 1;
+    -fx-background-color: -fx-tertiary-bg;
+}
+
+/* Message Area */
+.message-area {
+    -fx-background-color: -fx-primary-bg;
+    -fx-background-radius: 12;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 8, 0, 0, 2);
+}
+
+.message-display {
+    -fx-background-color: -fx-secondary-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 14px;
+    -fx-text-fill: -fx-text-primary;
+}
+
+.message-display .scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.message-display .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.message-display .scroll-pane .content {
+    -fx-background-color: transparent;
+}
+
+/* Rich Text Message Styles */
+.rich-message-normal {
+    -fx-fill: -fx-text-primary;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+}
+
+.rich-message-highlight {
+    -fx-fill: -fx-accent-color;
+    -fx-font-weight: bold;
+}
+
+.rich-message-success {
+    -fx-fill: -fx-success-color;
+    -fx-font-weight: bold;
+}
+
+.rich-message-warning {
+    -fx-fill: -fx-warning-color;
+    -fx-font-weight: bold;
+}
+
+.rich-message-error {
+    -fx-fill: -fx-danger-color;
+    -fx-font-weight: bold;
+}
+
+.rich-message-info {
+    -fx-fill: -fx-info-color;
+    -fx-font-style: italic;
+}
+
+/* Command Input Area */
+.command-input-area {
+    -fx-background-color: -fx-secondary-bg;
+    -fx-background-radius: 12;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 20;
+    -fx-spacing: 15;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 8, 0, 0, 2);
+}
+
+.command-input {
+    -fx-background-color: -fx-primary-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 12;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: -fx-text-primary;
+    -fx-prompt-text-fill: -fx-text-muted;
+}
+
+.command-input:focused {
+    -fx-border-color: -fx-border-focus;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 4, 0, 0, 0);
+}
+
+/* Buttons */
+.custom-button {
+    -fx-background-color: linear-gradient(to bottom, -fx-accent-color, derive(-fx-accent-color, -10%));
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-text-fill: -fx-text-inverse;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 24;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 4, 0, 0, 2);
+}
+
+.custom-button:hover {
+    -fx-background-color: linear-gradient(to bottom, -fx-accent-hover, derive(-fx-accent-hover, -10%));
+    -fx-effect: dropshadow(gaussian, -fx-shadow-medium, 6, 0, 0, 3);
+}
+
+.custom-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, derive(-fx-accent-color, -20%), derive(-fx-accent-color, -30%));
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 2, 0, 0, 1);
+}
+
+/* Theme Toggle Button */
+.theme-toggle-button {
+    -fx-background-color: linear-gradient(to bottom, -fx-warning-color, derive(-fx-warning-color, -10%));
+    -fx-background-radius: 20;
+    -fx-border-color: transparent;
+    -fx-border-radius: 20;
+    -fx-text-fill: -fx-text-primary;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, -fx-shadow-light, 4, 0, 0, 2);
+}
+
+.theme-toggle-button:hover {
+    -fx-background-color: linear-gradient(to bottom, derive(-fx-warning-color, 10%), -fx-warning-color);
+    -fx-effect: dropshadow(gaussian, -fx-shadow-medium, 6, 0, 0, 3);
+}
+
+/* Status Bar */
+.status-bar {
+    -fx-background-color: -fx-tertiary-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -fx-border-color;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 15;
+    -fx-spacing: 10;
+}
+
+.status-label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 12px;
+    -fx-text-fill: -fx-text-secondary;
+}
+
+.status-success {
+    -fx-text-fill: -fx-success-color;
+    -fx-font-weight: bold;
+}
+
+.status-warning {
+    -fx-text-fill: -fx-warning-color;
+    -fx-font-weight: bold;
+}
+
+.status-error {
+    -fx-text-fill: -fx-danger-color;
+    -fx-font-weight: bold;
+}
+
+.status-info {
+    -fx-text-fill: -fx-info-color;
+    -fx-font-style: italic;
+}
+
+/* Scrollbars */
+.scroll-bar {
+    -fx-background-color: -fx-tertiary-bg;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .track {
+    -fx-background-color: -fx-tertiary-bg;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -fx-border-color;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: derive(-fx-border-color, -20%);
+}
+
+.scroll-bar .thumb:pressed {
+    -fx-background-color: derive(-fx-border-color, -40%);
+}
+
+/* Animation Transitions */
+.fade-transition {
+    -fx-opacity: 1.0;
+}
+
+.slide-transition {
+    -fx-translate-x: 0;
+    -fx-translate-y: 0;
+}
+
+/* Room transition animation keyframes */
+@keyframes roomFadeIn {
+    from { -fx-opacity: 0; -fx-scale-x: 0.9; -fx-scale-y: 0.9; }
+    to { -fx-opacity: 1; -fx-scale-x: 1; -fx-scale-y: 1; }
+}
+
+@keyframes roomSlideIn {
+    from { -fx-translate-x: 50; -fx-opacity: 0; }
+    to { -fx-translate-x: 0; -fx-opacity: 1; }
+}
+
+/* Responsive adjustments */
+.main-container:small {
+    -fx-padding: 10;
+    -fx-spacing: 10;
+}
+
+.room-info-section:small {
+    -fx-padding: 15;
+    -fx-spacing: 10;
+}
+
+.message-area:small {
+    -fx-padding: 15;
+}
+
+.command-input-area:small {
+    -fx-padding: 15;
+    -fx-spacing: 10;
+}
+
+/* Accessibility improvements */
+.high-contrast .custom-button {
+    -fx-border-color: -fx-text-primary;
+    -fx-border-width: 2;
+}
+
+.high-contrast .command-input {
+    -fx-border-color: -fx-text-primary;
+    -fx-border-width: 2;
+}
+
+/* Focus indicators for keyboard navigation */
+.custom-button:focused {
+    -fx-border-color: -fx-border-focus;
+    -fx-border-width: 2;
+    -fx-background-insets: -2;
+}
+
+.command-input:focused {
+    -fx-border-color: -fx-border-focus;
+    -fx-border-width: 2;
+}
+
+/* Print styles */
+@media print {
+    .main-container {
+        -fx-background-color: white;
+    }
+    
+    .custom-button {
+        -fx-background-color: white;
+        -fx-border-color: black;
+        -fx-border-width: 1;
+        -fx-text-fill: black;
+    }
+}
