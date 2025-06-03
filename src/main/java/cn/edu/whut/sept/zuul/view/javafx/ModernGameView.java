@@ -49,13 +49,11 @@ public class ModernGameView implements GameView {
     private ImageView characterSprite;
     private Label weatherLabel;
     private Label timeLabel;
-    
-    // 交互元素
+      // 交互元素
     private ListView<String> roomItemsList;
     private ListView<String> inventoryList;
     private VBox gameMenu;
     private TextArea messageDisplay;
-    private VBox miniMap;
     
     // 控制按钮
     private GridPane directionButtons;
@@ -226,14 +224,13 @@ public class ModernGameView implements GameView {
         expBar.setPrefWidth(100);
         
         levelBox.getChildren().addAll(levelLabel, expBar);
-        
-        // 健康条
+          // 健康条
         HBox healthBox = new HBox(10);
         healthBox.setAlignment(Pos.CENTER_LEFT);
         
         ImageView heartIcon = new ImageView();
         try {
-            heartIcon.setImage(new Image(getClass().getResourceAsStream("/images/ui/heart.png")));
+            heartIcon.setImage(new Image(getClass().getResourceAsStream(uiIcons.get("heart"))));
             heartIcon.setFitWidth(20);
             heartIcon.setFitHeight(20);
         } catch (Exception e) {
@@ -257,7 +254,7 @@ public class ModernGameView implements GameView {
         
         ImageView bagIcon = new ImageView();
         try {
-            bagIcon.setImage(new Image(getClass().getResourceAsStream("/images/ui/bag.png")));
+            bagIcon.setImage(new Image(getClass().getResourceAsStream(uiIcons.get("bag"))));
             bagIcon.setFitWidth(20);
             bagIcon.setFitHeight(20);
         } catch (Exception e) {
@@ -338,8 +335,7 @@ public class ModernGameView implements GameView {
         
         return gameMain;
     }
-    
-    /**
+      /**
      * 创建小地图
      */
     private VBox createMiniMap() {
@@ -376,7 +372,6 @@ public class ModernGameView implements GameView {
             }
         }
         
-        miniMap = mapContainer;
         mapContainer.getChildren().addAll(mapTitle, mapGrid);
         
         return mapContainer;
@@ -688,8 +683,7 @@ public class ModernGameView implements GameView {
         display.setWrapText(true);
         return display;
     }
-    
-    /**
+      /**
      * 创建隐藏的命令输入
      */
     private void createHiddenCommandInput() {
@@ -700,9 +694,13 @@ public class ModernGameView implements GameView {
             if (!command.isEmpty()) {
                 commandQueue.offer(command);
                 hiddenCommandField.clear();
+                appendMessage("> " + command);
             }
         });
-        // 添加到主容器但不显示
+        // 设置为不可见但可接收焦点
+        hiddenCommandField.setVisible(false);
+        hiddenCommandField.setManaged(false);
+        // 添加到主容器
         mainContainer.getChildren().add(hiddenCommandField);
     }
     
@@ -723,8 +721,7 @@ public class ModernGameView implements GameView {
             hideMenu();
             openCommandDialog();
         });
-        
-        Button saveBtn = createMenuButton("💾 保存游戏", () -> {
+          Button saveBtn = createMenuButton("💾 保存游戏", () -> {
             hideMenu();
             showMessage("保存功能暂未实现");
         });
@@ -750,8 +747,7 @@ public class ModernGameView implements GameView {
                                 settingsBtn, quitBtn, closeBtn);
         
         return menu;
-    }
-      /**
+    }    /**
      * 创建方向按钮
      */
     private Button createDirectionButton(String text, String command) {
@@ -760,6 +756,7 @@ public class ModernGameView implements GameView {
         btn.setOnAction(e -> {
             sendCommand(command);
             playMoveAnimation();
+            updateCharacterSprite(command);
             
             // 增强移动反馈
             Platform.runLater(() -> {
@@ -769,6 +766,27 @@ public class ModernGameView implements GameView {
             });
         });
         return btn;
+    }
+    
+    /**
+     * 更新角色精灵朝向
+     */
+    private void updateCharacterSprite(String command) {
+        if (characterSprite == null) return;
+        
+        String direction = command.replace("go ", "").toLowerCase();
+        String spritePath = characterSprites.get("walk_" + direction);
+        
+        if (spritePath == null) {
+            spritePath = characterSprites.get("idle");
+        }
+        
+        try {
+            Image spriteImage = new Image(getClass().getResourceAsStream(spritePath));
+            Platform.runLater(() -> characterSprite.setImage(spriteImage));
+        } catch (Exception e) {
+            // 如果加载失败，保持当前精灵
+        }
     }
     
     /**
@@ -936,8 +954,7 @@ public class ModernGameView implements GameView {
             scaleTransition.play();
         }
     }
-    
-    /**
+      /**
      * 播放房间过渡动画
      */
     private void playRoomTransitionAnimation(String newRoomName) {
@@ -948,7 +965,9 @@ public class ModernGameView implements GameView {
             
             fadeOut.setOnFinished(e -> {
                 updateRoomBackground(newRoomName);
-                roomNameLabel.setText(newRoomName);
+                if (roomNameLabel != null) {
+                    roomNameLabel.setText(newRoomName);
+                }
                 
                 FadeTransition fadeIn = new FadeTransition(Duration.millis(300), roomDisplay);
                 fadeIn.setFromValue(0.3);
@@ -1195,10 +1214,12 @@ public class ModernGameView implements GameView {
             appendMessage("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         });
     }
-    
-    @Override
+      @Override
     public void updateRoomView(String roomName, String description, Map<String, String> exits, List<String> items) {
         Platform.runLater(() -> {
+            // 记录之前的房间名称
+            String previousRoom = currentRoomName;
+            
             // 播放房间过渡动画
             playRoomTransitionAnimation(roomName);
             currentRoomName = roomName;
@@ -1219,7 +1240,13 @@ public class ModernGameView implements GameView {
             // 更新可用方向按钮状态
             updateDirectionButtons(exits);
             
-            appendMessage("🏠 进入了：" + roomName);
+            // 显示房间信息
+            if (!previousRoom.isEmpty() && !previousRoom.equals(roomName)) {
+                appendMessage("🚪 从 " + previousRoom + " 进入了：" + roomName);
+            } else {
+                appendMessage("🏠 进入了：" + roomName);
+            }
+            
             if (exits != null && !exits.isEmpty()) {
                 appendMessage("🚪 可用出口：" + String.join(", ", exits.keySet()));
             }
