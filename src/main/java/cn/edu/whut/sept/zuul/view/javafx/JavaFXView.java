@@ -201,13 +201,14 @@ public class JavaFXView implements GameView {
         itemsListView = new ListView<>();
         itemsListView.setPrefHeight(100);
         itemsListView.getStyleClass().add("item-list");
-        
-        // 添加物品双击事件
+          // 添加物品双击事件
         itemsListView.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 String selectedItem = itemsListView.getSelectionModel().getSelectedItem();
-                if (selectedItem != null) {
-                    sendCommand("take " + selectedItem);
+                if (selectedItem != null && !selectedItem.startsWith("[")) {
+                    // 修复bug：去除显示用的图标，只发送物品名称
+                    String itemName = selectedItem.replaceFirst("^📦 ", "");
+                    sendCommand("take " + itemName);
                 }
             }
         });
@@ -216,18 +217,21 @@ public class JavaFXView implements GameView {
         ContextMenu itemsContextMenu = new ContextMenu();
         MenuItem takeItem = new MenuItem("拾取物品");
         MenuItem lookItem = new MenuItem("查看物品");
-        
-        takeItem.setOnAction(e -> {
+          takeItem.setOnAction(e -> {
             String selectedItem = itemsListView.getSelectionModel().getSelectedItem();
-            if (selectedItem != null) {
-                sendCommand("take " + selectedItem);
+            if (selectedItem != null && !selectedItem.startsWith("[")) {
+                // 修复bug：去除显示用的图标，只发送物品名称
+                String itemName = selectedItem.replaceFirst("^📦 ", "");
+                sendCommand("take " + itemName);
             }
         });
         
         lookItem.setOnAction(e -> {
             String selectedItem = itemsListView.getSelectionModel().getSelectedItem();
-            if (selectedItem != null) {
-                sendCommand("look " + selectedItem);
+            if (selectedItem != null && !selectedItem.startsWith("[")) {
+                // 修复bug：去除显示用的图标，只发送物品名称
+                String itemName = selectedItem.replaceFirst("^📦 ", "");
+                sendCommand("look " + itemName);
             }
         });
         

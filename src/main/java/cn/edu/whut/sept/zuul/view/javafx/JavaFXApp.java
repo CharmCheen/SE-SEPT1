@@ -17,15 +17,14 @@ import javafx.stage.Stage;
  * @since 2025-05-28
  */
 public class JavaFXApp extends Application {
-    
-    private CommandController controller;
-    private JavaFXView view;
+      private CommandController controller;
+    private ModernGameView view;
     
     @Override
     public void start(Stage primaryStage) {
         try {
-            // 创建JavaFX视图并设置主舞台
-            view = new JavaFXView(primaryStage);
+            // 创建现代化游戏视图并设置主舞台
+            view = new ModernGameView(primaryStage);
             
             // 创建游戏服务
             GameService gameService = new GameServiceImpl();

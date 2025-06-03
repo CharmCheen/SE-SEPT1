@@ -1,0 +1,399 @@
+/* 现代宝可梦风格游戏界面样式 */
+
+/* 全局样式 */
+.root {
+    -fx-font-family: "Microsoft YaHei", "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: linear-gradient(to bottom, #87CEEB 0%, #98FB98 50%, #FFE4E1 100%);
+}
+
+/* 主游戏容器 */
+.game-container {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* 游戏顶部状态栏 */
+.game-header {
+    -fx-background-color: linear-gradient(to bottom, #4169E1 0%, #6495ED 50%, #87CEEB 100%);
+    -fx-padding: 15px 25px;
+    -fx-spacing: 20px;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0, 0, 3);
+}
+
+.player-avatar {
+    -fx-background-color: radial-gradient(center 50% 30%, radius 80%, #FFD700, #FFA500);
+    -fx-background-radius: 50px;
+    -fx-border-color: #FF8C00;
+    -fx-border-width: 3px;
+    -fx-border-radius: 50px;
+    -fx-pref-width: 80px;
+    -fx-pref-height: 80px;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(255, 140, 0, 0.6), 8, 0, 0, 2);
+}
+
+.player-info-box {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 20px;
+    -fx-padding: 15px 20px;
+    -fx-spacing: 8px;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(65, 105, 225, 0.4), 8, 0, 0, 2);
+}
+
+.player-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E4BC6;
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.8), 2, 0, 1, 1);
+}
+
+/* 进度条样式 */
+.health-bar, .weight-bar, .exp-bar {
+    -fx-background-color: #E0E0E0;
+    -fx-background-radius: 12px;
+    -fx-pref-height: 18px;
+    -fx-min-width: 150px;
+    -fx-border-color: #808080;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+}
+
+.health-bar .bar {
+    -fx-background-color: linear-gradient(to right, #32CD32 0%, #90EE90 50%, #00FA9A 100%);
+    -fx-background-radius: 12px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.2), 3, 0, 0, 1);
+}
+
+.weight-bar .bar {
+    -fx-background-color: linear-gradient(to right, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+    -fx-background-radius: 12px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.2), 3, 0, 0, 1);
+}
+
+.weight-bar.danger .bar {
+    -fx-background-color: linear-gradient(to right, #FF6347 0%, #FF4500 50%, #DC143C 100%);
+}
+
+.exp-bar .bar {
+    -fx-background-color: linear-gradient(to right, #9370DB 0%, #BA55D3 50%, #DA70D6 100%);
+    -fx-background-radius: 12px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.2), 3, 0, 0, 1);
+}
+
+/* 主游戏区域 */
+.game-main {
+    -fx-spacing: 5px;
+    -fx-padding: 5px;
+}
+
+/* 房间显示区域 */
+.room-display {
+    -fx-background-color: rgba(240, 248, 255, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 4px;
+    -fx-border-radius: 25px;
+    -fx-background-radius: 25px;
+    -fx-padding: 25px;
+    -fx-effect: dropshadow(gaussian, rgba(65, 105, 225, 0.4), 20, 0, 0, 8);
+}
+
+.room-background {
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-min-height: 350px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0, 0, 3);
+}
+
+.room-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E4BC6;
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.9), 4, 0, 2, 2);
+    -fx-padding: 15px;
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-background-radius: 15px;
+    -fx-border-color: #FFD700;
+    -fx-border-width: 2px;
+    -fx-border-radius: 15px;
+}
+
+.room-description {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 2px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-padding: 18px;
+    -fx-font-size: 15px;
+    -fx-wrap-text: true;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0, 0, 2);
+}
+
+/* 游戏按钮样式 */
+.game-button {
+    -fx-background-color: linear-gradient(to bottom, #32CD32 0%, #228B22 50%, #006400 100%);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 25px;
+    -fx-border-radius: 25px;
+    -fx-border-color: #006400;
+    -fx-border-width: 2px;
+    -fx-padding: 12px 24px;
+    -fx-min-width: 120px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 6, 0, 0, 3);
+}
+
+.game-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #3CB371 0%, #2E8B57 50%, #228B22 100%);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 8, 0, 0, 4);
+}
+
+.game-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #228B22 0%, #196619 50%, #0F4F0F 100%);
+    -fx-translate-y: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0, 0, 1);
+}
+
+/* 方向按钮 */
+.direction-button {
+    -fx-background-color: linear-gradient(to bottom, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+    -fx-text-fill: #8B4513;
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-background-radius: 30px;
+    -fx-border-radius: 30px;
+    -fx-border-color: #FF8C00;
+    -fx-border-width: 3px;
+    -fx-pref-width: 60px;
+    -fx-pref-height: 60px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(255, 140, 0, 0.6), 6, 0, 0, 3);
+}
+
+.direction-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #FFFF00 0%, #FFD700 50%, #FFA500 100%);
+    -fx-scale-x: 1.15;
+    -fx-scale-y: 1.15;
+    -fx-effect: dropshadow(gaussian, rgba(255, 140, 0, 0.8), 8, 0, 0, 4);
+}
+
+.direction-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #FFA500 0%, #FF8C00 50%, #FF7F50 100%);
+    -fx-translate-y: 1px;
+}
+
+.direction-button:disabled {
+    -fx-background-color: linear-gradient(to bottom, #D3D3D3 0%, #A9A9A9 50%, #808080 100%);
+    -fx-text-fill: #696969;
+    -fx-opacity: 0.6;
+}
+
+/* 物品和背包样式 */
+.inventory-panel {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 20px;
+    -fx-background-radius: 20px;
+    -fx-padding: 18px;
+    -fx-spacing: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(65, 105, 225, 0.3), 8, 0, 0, 3);
+}
+
+.item-list {
+    -fx-background-color: #F8F8FF;
+    -fx-border-color: #9370DB;
+    -fx-border-width: 2px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0, 0, 2);
+}
+
+.item-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 10px 15px;
+    -fx-font-size: 14px;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: transparent transparent #E6E6FA transparent;
+}
+
+.item-list .list-cell:hover {
+    -fx-background-color: rgba(230, 230, 250, 0.8);
+    -fx-cursor: hand;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.item-list .list-cell:selected {
+    -fx-background-color: linear-gradient(to right, #9370DB 0%, #BA55D3 100%);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 3, 0, 0, 1);
+}
+
+/* 游戏菜单 */
+.game-menu {
+    -fx-background-color: rgba(25, 25, 112, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 4px;
+    -fx-border-radius: 25px;
+    -fx-background-radius: 25px;
+    -fx-padding: 30px;
+    -fx-spacing: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 15, 0, 0, 5);
+}
+
+.menu-button {
+    -fx-background-color: linear-gradient(to bottom, #4169E1 0%, #1E90FF 50%, #0000CD 100%);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-border-color: #0000CD;
+    -fx-border-width: 2px;
+    -fx-padding: 15px 30px;
+    -fx-min-width: 180px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 6, 0, 0, 3);
+}
+
+.menu-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #6495ED 0%, #4169E1 50%, #1E90FF 100%);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+/* 消息显示区域 */
+.message-display {
+    -fx-background-color: rgba(0, 0, 0, 0.85);
+    -fx-text-fill: #00FF00;
+    -fx-font-family: "Consolas", "Monaco", "Microsoft YaHei", monospace;
+    -fx-font-size: 13px;
+    -fx-border-color: #32CD32;
+    -fx-border-width: 2px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-padding: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(50, 205, 50, 0.3), 8, 0, 0, 3);
+}
+
+/* 小地图样式 */
+.mini-map {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-padding: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(65, 105, 225, 0.3), 6, 0, 0, 2);
+}
+
+/* 状态效果 */
+.status-effect {
+    -fx-background-color: rgba(255, 215, 0, 0.9);
+    -fx-border-color: #DAA520;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 5px 12px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 3, 0, 0, 1);
+}
+
+/* HUD元素 */
+.hud-element {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 8px 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 3, 0, 0, 1);
+}
+
+/* 章节标题样式 */
+.section-header {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E4BC6;
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.8), 2, 0, 1, 1);
+}
+
+/* Pokemon式的对话框 */
+.pokemon-dialog {
+    -fx-background-color: rgba(240, 248, 255, 0.98);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 5px;
+    -fx-border-radius: 25px;
+    -fx-background-radius: 25px;
+    -fx-padding: 25px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 15, 0, 0, 8);
+}
+
+.dialog-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: #2E4BC6;
+    -fx-wrap-text: true;
+    -fx-line-spacing: 4px;
+}
+
+/* 角色精灵动画 */
+.character-sprite {
+    -fx-background-size: contain;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-pref-width: 80px;
+    -fx-pref-height: 80px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);
+}
+
+/* 隐藏的命令输入 */
+.hidden-command-input {
+    -fx-opacity: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+    -fx-min-height: 0;
+}
+
+/* 动画效果类 */
+.fade-in {
+    -fx-opacity: 0;
+}
+
+.fade-out {
+    -fx-opacity: 1;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .game-container {
+        -fx-font-size: 12px;
+    }
+    
+    .player-avatar {
+        -fx-pref-width: 60px;
+        -fx-pref-height: 60px;
+    }
+    
+    .direction-button {
+        -fx-pref-width: 50px;
+        -fx-pref-height: 50px;
+        -fx-font-size: 16px;
+    }
+}

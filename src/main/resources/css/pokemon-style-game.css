@@ -1,0 +1,343 @@
+/* Pokemon风格游戏界面样式 */
+
+/* 全局样式 */
+.root {
+    -fx-font-family: "Microsoft YaHei", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: linear-gradient(to bottom, #87CEEB, #98FB98);
+}
+
+/* 主游戏容器 */
+.game-container {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* 游戏顶部状态栏 */
+.game-header {
+    -fx-background-color: linear-gradient(to bottom, #4169E1, #6495ED);
+    -fx-padding: 10px 20px;
+    -fx-spacing: 15px;
+    -fx-alignment: center;
+}
+
+.player-avatar {
+    -fx-background-color: #FFD700;
+    -fx-background-radius: 50px;
+    -fx-border-color: #FFA500;
+    -fx-border-width: 3px;
+    -fx-border-radius: 50px;
+    -fx-pref-width: 80px;
+    -fx-pref-height: 80px;
+    -fx-alignment: center;
+}
+
+.player-info-box {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-background-radius: 15px;
+    -fx-padding: 10px 15px;
+    -fx-spacing: 5px;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 2px;
+    -fx-border-radius: 15px;
+}
+
+.player-name {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E4BC6;
+}
+
+.health-bar, .weight-bar {
+    -fx-background-color: #E0E0E0;
+    -fx-background-radius: 10px;
+    -fx-pref-height: 15px;
+    -fx-min-width: 150px;
+}
+
+.health-bar .bar {
+    -fx-background-color: linear-gradient(to right, #32CD32, #90EE90);
+    -fx-background-radius: 10px;
+}
+
+.weight-bar .bar {
+    -fx-background-color: linear-gradient(to right, #FFD700, #FFA500);
+    -fx-background-radius: 10px;
+}
+
+.weight-bar.danger .bar {
+    -fx-background-color: linear-gradient(to right, #FF6347, #FF4500);
+}
+
+/* 主游戏区域 */
+.game-main {
+    -fx-spacing: 0;
+    -fx-padding: 0;
+}
+
+/* 房间显示区域 */
+.room-display {
+    -fx-background-color: #F0F8FF;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 20px;
+    -fx-background-radius: 20px;
+    -fx-padding: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(65, 105, 225, 0.3), 15, 0, 0, 5);
+}
+
+.room-background {
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 2px;
+    -fx-min-height: 300px;
+}
+
+.room-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E4BC6;
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.8), 3, 0, 1, 1);
+    -fx-padding: 10px;
+    -fx-background-color: rgba(255, 255, 255, 0.8);
+    -fx-background-radius: 10px;
+}
+
+.room-description {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 15px;
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+}
+
+/* 游戏按钮样式 */
+.game-button {
+    -fx-background-color: linear-gradient(to bottom, #32CD32, #228B22);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-border-color: #006400;
+    -fx-border-width: 2px;
+    -fx-padding: 10px 20px;
+    -fx-min-width: 100px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);
+}
+
+.game-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #3CB371, #2E8B57);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.game-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #228B22, #196619);
+    -fx-translate-y: 1px;
+}
+
+/* 方向按钮 */
+.direction-button {
+    -fx-background-color: linear-gradient(to bottom, #FFD700, #FFA500);
+    -fx-text-fill: #8B4513;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+    -fx-background-radius: 25px;
+    -fx-border-radius: 25px;
+    -fx-border-color: #FF8C00;
+    -fx-border-width: 2px;
+    -fx-pref-width: 50px;
+    -fx-pref-height: 50px;
+    -fx-cursor: hand;
+}
+
+.direction-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #FFFF00, #FFD700);
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+/* 物品和背包样式 */
+.inventory-panel {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 2px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-padding: 15px;
+    -fx-spacing: 10px;
+}
+
+.item-list {
+    -fx-background-color: #F8F8FF;
+    -fx-border-color: #9370DB;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+}
+
+.item-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 8px 12px;
+    -fx-font-size: 13px;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: transparent transparent #E6E6FA transparent;
+}
+
+.item-list .list-cell:hover {
+    -fx-background-color: #E6E6FA;
+    -fx-cursor: hand;
+}
+
+.item-list .list-cell:selected {
+    -fx-background-color: #9370DB;
+    -fx-text-fill: white;
+}
+
+/* 游戏菜单 */
+.game-menu {
+    -fx-background-color: rgba(25, 25, 112, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-padding: 20px;
+    -fx-spacing: 15px;
+}
+
+.menu-button {
+    -fx-background-color: linear-gradient(to bottom, #4169E1, #1E90FF);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-border-color: #0000CD;
+    -fx-border-width: 2px;
+    -fx-padding: 12px 25px;
+    -fx-min-width: 150px;
+    -fx-cursor: hand;
+}
+
+.menu-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #6495ED, #4169E1);
+}
+
+/* 消息显示区域 */
+.message-display {
+    -fx-background-color: rgba(0, 0, 0, 0.8);
+    -fx-text-fill: #00FF00;
+    -fx-font-family: "Consolas", "Monaco", "Microsoft YaHei", monospace;
+    -fx-font-size: 13px;
+    -fx-border-color: #32CD32;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 10px;
+}
+
+/* 角色头像动画 */
+.character-sprite {
+    -fx-background-size: contain;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-pref-width: 100px;
+    -fx-pref-height: 100px;
+}
+
+/* 房间过渡动画 */
+.room-transition {
+    -fx-opacity: 0;
+}
+
+/* 隐藏的命令输入 */
+.hidden-command-input {
+    -fx-opacity: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+    -fx-min-height: 0;
+}
+
+/* 对话框样式 */
+.dialog-pane {
+    -fx-background-color: #F0F8FF;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: linear-gradient(to bottom, #4169E1, #6495ED);
+    -fx-background-radius: 12px 12px 0 0;
+}
+
+/* 小地图样式 */
+.mini-map {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 10px;
+}
+
+/* 状态效果 */
+.status-effect {
+    -fx-background-color: rgba(255, 215, 0, 0.8);
+    -fx-border-color: #DAA520;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 3px 8px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+/* 加载动画 */
+.loading-spinner {
+    -fx-background-color: transparent;
+}
+
+/* Pokemon式的对话框 */
+.pokemon-dialog {
+    -fx-background-color: #F0F8FF;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 4px;
+    -fx-border-radius: 20px;
+    -fx-background-radius: 20px;
+    -fx-padding: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 10, 0, 0, 5);
+}
+
+.dialog-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: #2E4BC6;
+    -fx-wrap-text: true;
+    -fx-line-spacing: 3px;
+}
+
+/* 游戏HUD */
+.game-hud {
+    -fx-background-color: rgba(25, 25, 112, 0.9);
+    -fx-padding: 10px;
+    -fx-spacing: 10px;
+}
+
+.hud-element {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 5px 10px;
+}
