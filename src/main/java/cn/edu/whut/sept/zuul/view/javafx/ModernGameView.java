@@ -8,6 +8,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.animation.*;
 import javafx.util.Duration;
@@ -27,38 +28,39 @@ import java.util.concurrent.LinkedBlockingQueue;
  * @since 2025-01-15
  */
 public class ModernGameView implements GameView {
-    
-    private Stage primaryStage;
-    private BorderPane mainContainer;
+      protected Stage primaryStage;
+    protected BorderPane mainContainer;
     
     // 游戏状态显示
-    private Label playerNameLabel;
-    private ProgressBar healthBar;
-    private ProgressBar weightBar;
-    private Label weightLabel;
-    private ImageView playerAvatar;
-    private Label levelLabel;
-    private ProgressBar expBar;
-    private HBox statusEffects;
+    protected Label playerNameLabel;
+    protected ProgressBar healthBar;
+    protected ProgressBar weightBar;
+    protected Label weightLabel;
+    protected ImageView playerAvatar;
+    protected Label levelLabel;
+    protected ProgressBar expBar;
+    protected HBox statusEffects;
     
     // 房间显示
-    private VBox roomDisplay;
-    private Label roomNameLabel;
-    private TextArea roomDescriptionArea;
-    private StackPane roomBackgroundPane;
-    private ImageView characterSprite;
-    private Label weatherLabel;
-    private Label timeLabel;
+    protected VBox roomDisplay;
+    protected Label roomNameLabel;
+    protected TextArea roomDescriptionArea;
+    protected StackPane roomBackgroundPane;
+    protected ImageView characterSprite;
+    protected Label weatherLabel;    protected Label timeLabel;
       // 交互元素
-    private ListView<String> roomItemsList;
-    private ListView<String> inventoryList;
-    private VBox gameMenu;
-    private TextArea messageDisplay;
+    protected ListView<String> roomItemsList;
+    protected ListView<String> inventoryList;
+    protected VBox gameMenu;
+    protected TextArea messageDisplay;
+      // 控制按钮
+    protected GridPane directionButtons;
+    protected VBox actionButtons;
+    protected Button menuButton;
     
-    // 控制按钮
-    private GridPane directionButtons;
-    private VBox actionButtons;
-    private Button menuButton;
+    // 小地图组件
+    protected GridPane mapGrid;
+    protected ScrollPane mapScrollPane;
     
     // 动画和效果
     private Timeline weatherAnimation;
@@ -66,20 +68,18 @@ public class ModernGameView implements GameView {
     private final Random random = new Random();
       // 隐藏的命令系统
     private TextField hiddenCommandField;
-    private final BlockingQueue<String> commandQueue = new LinkedBlockingQueue<>();
-    
-    // 房间背景图片映射
+    private final BlockingQueue<String> commandQueue = new LinkedBlockingQueue<>();    // 房间背景图片映射 - 根据实际房间名称更新
     private final Map<String, String> roomBackgrounds = Map.of(
-        "office", "/images/rooms/office.png",
-        "lab", "/images/rooms/laboratory.png",
-        "theater", "/images/rooms/theater.png",
-        "pub", "/images/rooms/tavern.png",
-        "outside", "/images/rooms/grassland.png",
-        "forest", "/images/rooms/forest.png",
-        "cave", "/images/rooms/cave.png",
-        "castle", "/images/rooms/castle.png",
-        "beach", "/images/rooms/beach.png",
-        "default", "/images/rooms/default.png"
+        "computing admin office", "file:img/background/office.jpg",
+        "computing lab", "file:img/background/lab.jpg", 
+        "lecture theater", "file:img/background/lecture.jpg",
+        "campus pub", "file:img/background/entrance.jpg",
+        "campus", "file:img/background/campus_hub.jpg",
+        "outside", "file:img/background/campus_hub.jpg",
+        "mysterious magic room", "file:img/background/lab.jpg",
+        "theater", "file:img/background/lecture.jpg",
+        "pub", "file:img/background/entrance.jpg",
+        "default", "file:img/background/campus_hub.jpg"
     );
     
     // 角色精灵映射
@@ -111,14 +111,13 @@ public class ModernGameView implements GameView {
         "snowy", "❄️ 下雪",
         "stormy", "⛈️ 雷暴"
     );
-    
-    // 游戏状态
+      // 游戏状态
     private boolean menuVisible = false;
-    private String currentRoomName = "";
-    private String currentWeather = "sunny";
-    private int gameTime = 480; // 8:00 AM in minutes
-    private int playerLevel = 1;
-    private double playerExp = 0;
+    protected String currentRoomName = "";
+    protected String currentWeather = "sunny";
+    protected int gameTime = 480; // 8:00 AM in minutes
+    protected int playerLevel = 1;
+    protected double playerExp = 0;
     
     @Override
     public void showError(String error) {
@@ -179,11 +178,10 @@ public class ModernGameView implements GameView {
                     break;
             }
         });
-    }
-      /**
+    }    /**
      * 创建游戏头部区域
      */
-    private HBox createGameHeader() {
+    protected HBox createGameHeader() {
         HBox header = new HBox(20);
         header.getStyleClass().add("game-header");
         header.setPadding(new Insets(10, 20, 10, 20));
@@ -334,8 +332,7 @@ public class ModernGameView implements GameView {
         gameMain.setBottom(messageDisplay);
         
         return gameMain;
-    }
-      /**
+    }    /**
      * 创建小地图
      */
     private VBox createMiniMap() {
@@ -343,38 +340,200 @@ public class ModernGameView implements GameView {
         mapContainer.getStyleClass().add("mini-map");
         mapContainer.setPadding(new Insets(10));
         mapContainer.setPrefWidth(250);
-        mapContainer.setMaxHeight(200);
+        mapContainer.setMaxHeight(300);
         
         Label mapTitle = new Label("🗺️ 区域地图");
         mapTitle.getStyleClass().add("section-header");
+          // 创建可滚动的地图网格
+        mapScrollPane = new ScrollPane();
+        mapScrollPane.setFitToWidth(true);
+        mapScrollPane.setFitToHeight(true);
+        mapScrollPane.setPrefHeight(250);
+        mapScrollPane.setStyle("-fx-background: transparent; -fx-border-color: #9370DB; -fx-border-width: 2px; -fx-border-radius: 10px;");
         
-        // 简单的网格地图
-        GridPane mapGrid = new GridPane();
+        mapGrid = new GridPane();
         mapGrid.setAlignment(Pos.CENTER);
-        mapGrid.setHgap(2);
-        mapGrid.setVgap(2);
+        mapGrid.setHgap(3);
+        mapGrid.setVgap(3);
+        mapGrid.setPadding(new Insets(10));
         
-        // 创建3x3的地图网格
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
+        // 初始化一个较大的地图网格来表示游戏世界
+        initializeMapGrid();
+        
+        mapScrollPane.setContent(mapGrid);
+        mapContainer.getChildren().addAll(mapTitle, mapScrollPane);
+        
+        return mapContainer;
+    }
+      /**
+     * 初始化地图网格
+     */
+    protected void initializeMapGrid() {
+        mapGrid.getChildren().clear();
+        
+        // 创建5x5的地图网格来表示游戏世界
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 5; col++) {
                 Label mapCell = new Label();
-                mapCell.setPrefSize(20, 20);
-                mapCell.setStyle("-fx-background-color: #E0E0E0; -fx-border-color: #808080; -fx-border-width: 1px;");
+                mapCell.setPrefSize(35, 35);
+                mapCell.setStyle("-fx-background-color: #F0F0F0; -fx-border-color: #C0C0C0; -fx-border-width: 1px; -fx-background-radius: 5px; -fx-border-radius: 5px;");
                 mapCell.setAlignment(Pos.CENTER);
+                mapCell.setTextAlignment(TextAlignment.CENTER);
                 
-                if (row == 1 && col == 1) {
-                    // 当前位置
-                    mapCell.setText("🚶");
-                    mapCell.setStyle("-fx-background-color: #FFD700; -fx-border-color: #FFA500; -fx-border-width: 2px;");
+                // 根据位置设置房间信息
+                String roomInfo = getRoomInfoForPosition(row, col);
+                if (!roomInfo.isEmpty()) {
+                    mapCell.setText(roomInfo);
+                    mapCell.setStyle("-fx-background-color: #E6F3FF; -fx-border-color: #4169E1; -fx-border-width: 2px; -fx-background-radius: 5px; -fx-border-radius: 5px; -fx-font-size: 10px;");
                 }
                 
                 mapGrid.add(mapCell, col, row);
             }
         }
         
-        mapContainer.getChildren().addAll(mapTitle, mapGrid);
+        // 标记当前位置
+        updateCurrentPositionOnMap();
+    }    /**
+     * 根据网格位置获取房间信息
+     */
+    private String getRoomInfoForPosition(int row, int col) {
+        // 基于实际游戏世界的房间布局映射
+        // 根据GameServiceImpl中的房间连接关系设计
+        if (row == 2 && col == 2) return "校园\n🏫";           // outside (中心位置)
+        if (row == 2 && col == 3) return "剧院\n🎭";           // theater (东)
+        if (row == 2 && col == 1) return "酒吧\n🍺";           // pub (西)  
+        if (row == 3 && col == 2) return "实验室\n🔬";         // lab (南)
+        if (row == 3 && col == 3) return "办公室\n🏢";         // office (东南)
+        if (row == 1 && col == 2) return "魔法房间\n✨";       // magic room (北)
+        return "";
+    }/**
+     * 更新地图上的当前位置标记
+     */    
+    private void updateCurrentPositionOnMap() {
+        if (mapGrid == null || currentRoomName == null || currentRoomName.isEmpty()) return;
         
-        return mapContainer;
+        // 清除之前的当前位置标记和玩家图标
+        for (javafx.scene.Node node : mapGrid.getChildren()) {
+            if (node instanceof Label) {
+                Label cell = (Label) node;
+                String style = cell.getStyle();
+                String cellText = cell.getText();
+                // 找到金色背景的单元格（当前位置）
+                if (style.contains("#FFD700")) {
+                    // 恢复普通房间样式
+                    cell.setStyle("-fx-background-color: #E6F3FF; -fx-border-color: #4169E1; -fx-border-width: 2px; -fx-background-radius: 5px; -fx-border-radius: 5px; -fx-font-size: 10px;");
+                    
+                    // 移除位置标记
+                    if (cellText != null && cellText.contains("📍")) {
+                        cell.setText(cellText.replace("\n📍", ""));
+                    }
+                }
+            }
+        }
+        
+        // 标记当前位置
+        int[] currentPos = getRoomPosition(currentRoomName);
+        if (currentPos != null) {
+            Label currentCell = null;
+            
+            // 找到当前位置的单元格
+            for (javafx.scene.Node node : mapGrid.getChildren()) {
+                if (node instanceof Label) {
+                    Integer colIndex = GridPane.getColumnIndex(node);
+                    Integer rowIndex = GridPane.getRowIndex(node);
+                    
+                    if (colIndex != null && rowIndex != null && 
+                        colIndex == currentPos[1] && rowIndex == currentPos[0]) {
+                        currentCell = (Label) node;
+                        break;
+                    }
+                }
+            }
+            
+            // 高亮当前位置并添加玩家标记
+            if (currentCell != null) {
+                String originalText = currentCell.getText();
+                
+                // 设置醒目样式 - 使用更鲜艳的颜色和动画效果
+                currentCell.setStyle("-fx-background-color: #FFD700; -fx-border-color: #FF6B35; -fx-border-width: 3px; -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-font-size: 10px; -fx-font-weight: bold;");
+                
+                // 添加玩家位置图标
+                if (originalText != null && !originalText.isEmpty() && !originalText.contains("📍")) {
+                    currentCell.setText(originalText + "\n📍");
+                } else if (originalText == null || originalText.isEmpty()) {
+                    currentCell.setText("📍");
+                }
+                
+                // 播放位置更新动画 - 脉冲效果
+                ScaleTransition pulse = new ScaleTransition(Duration.millis(300), currentCell);
+                pulse.setFromX(1.0);
+                pulse.setFromY(1.0);
+                pulse.setToX(1.15);
+                pulse.setToY(1.15);
+                pulse.setCycleCount(2);
+                pulse.setAutoReverse(true);
+                
+                // 添加旋转效果
+                RotateTransition rotate = new RotateTransition(Duration.millis(400), currentCell);
+                rotate.setByAngle(360);
+                rotate.setCycleCount(1);
+                
+                // 同时播放脉冲和旋转动画
+                ParallelTransition animation = new ParallelTransition(pulse, rotate);
+                animation.play();
+                
+                // 确保这个单元格可见（如果在滚动区域中）
+                if (mapScrollPane != null) {
+                    // 计算滚动位置，使当前位置居中
+                    double vValue = Math.max(0, Math.min(1, (double)(currentPos[0] - 1) / 3)); // 5x5网格，居中显示
+                    double hValue = Math.max(0, Math.min(1, (double)(currentPos[1] - 1) / 3));
+                    
+                    // 平滑滚动到新位置
+                    Timeline scrollAnimation = new Timeline(
+                        new KeyFrame(Duration.millis(500),
+                            new KeyValue(mapScrollPane.vvalueProperty(), vValue),
+                            new KeyValue(mapScrollPane.hvalueProperty(), hValue)
+                        )
+                    );
+                    scrollAnimation.play();
+                }
+            }
+        }
+    }    /**
+     * 获取房间在地图上的位置
+     */
+    protected int[] getRoomPosition(String roomName) {
+        if (roomName == null) return null;
+        
+        // 根据实际游戏中的房间名称和连接关系返回在5x5网格中的位置 [row, col]
+        // 基于GameServiceImpl中定义的房间连接关系
+        String cleanName = roomName.toLowerCase().trim();
+        
+        // 移除常见的前缀词
+        cleanName = cleanName.replaceAll("^in (a|the) ", "").replaceAll("^outside (a|the) ", "");
+        
+        switch (cleanName) {
+            case "campus":
+            case "outside":
+                return new int[]{2, 2}; // 中心位置
+            case "lecture theater":
+            case "theater":
+                return new int[]{2, 3}; // 东边
+            case "campus pub":
+            case "pub":
+                return new int[]{2, 1}; // 西边
+            case "computing lab":
+            case "lab":
+                return new int[]{3, 2}; // 南边
+            case "computing admin office":
+            case "office":
+                return new int[]{3, 3}; // 东南
+            case "mysterious magic room":
+            case "magic room":
+                return new int[]{1, 2}; // 北边
+            default: 
+                return new int[]{2, 2}; // 默认位置 - 中心
+        }
     }
       /**
      * 创建房间显示区域
@@ -442,10 +601,11 @@ public class ModernGameView implements GameView {
         
         Label itemsLabel = new Label("📦 房间物品");
         itemsLabel.getStyleClass().add("section-header");
+        itemsLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2a2a2a;");
         
         Button collectAllButton = new Button("全部拾取");
         collectAllButton.getStyleClass().add("game-button");
-        collectAllButton.setStyle("-fx-font-size: 10px; -fx-padding: 5px 10px;");
+        collectAllButton.setStyle("-fx-font-size: 12px; -fx-padding: 5px 10px; -fx-background-color: #4CAF50; -fx-text-fill: white;");
         collectAllButton.setOnAction(e -> collectAllItems());
         
         itemsHeader.getChildren().addAll(itemsLabel, new Region(), collectAllButton);
@@ -453,8 +613,37 @@ public class ModernGameView implements GameView {
         
         roomItemsList = new ListView<>();
         roomItemsList.getStyleClass().add("item-list");
-        roomItemsList.setPrefHeight(100);
-          // 双击拾取物品
+        roomItemsList.setStyle("-fx-font-size: 14px; -fx-background-color: #f8f8ff; -fx-border-color: #4169E1; " + 
+                              "-fx-border-width: 2px; -fx-border-radius: 8px; -fx-background-radius: 8px;");
+        roomItemsList.setCellFactory(param -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                } else {
+                    // 检查是否是消息标识符
+                    if (item.startsWith("[") && item.endsWith("]")) {
+                        setText(item);
+                        setStyle("-fx-padding: 10px; -fx-background-color: #f0f0f0; -fx-text-fill: #707070; -fx-font-style: italic;");
+                    } else {
+                        String itemName = item.replaceFirst("^📦 ", "");
+                        setText("📦 " + itemName);
+                        setStyle("-fx-padding: 10px; -fx-background-color: #ffffff; -fx-border-color: #e0e0e0; " +
+                                "-fx-border-width: 0 0 1 0; -fx-font-weight: normal;");
+                        // 鼠标悬停效果
+                        setOnMouseEntered(e -> setStyle("-fx-padding: 10px; -fx-background-color: #e9f5ff; -fx-border-color: #e0e0e0; " + 
+                                                      "-fx-border-width: 0 0 1 0; -fx-font-weight: bold;"));
+                        setOnMouseExited(e -> setStyle("-fx-padding: 10px; -fx-background-color: #ffffff; -fx-border-color: #e0e0e0; " + 
+                                                     "-fx-border-width: 0 0 1 0; -fx-font-weight: normal;"));
+                    }
+                }
+            }
+        });
+        roomItemsList.setPrefHeight(120);
+        
+        // 双击拾取物品
         roomItemsList.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 String selectedItem = roomItemsList.getSelectionModel().getSelectedItem();
@@ -524,22 +713,55 @@ public class ModernGameView implements GameView {
         
         Label inventoryLabel = new Label("🎒 背包");
         inventoryLabel.getStyleClass().add("section-header");
+        inventoryLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2a2a2a;");
         
         inventoryList = new ListView<>();
         inventoryList.getStyleClass().add("item-list");
+        inventoryList.setStyle("-fx-font-size: 14px; -fx-background-color: #f8f8ff; -fx-border-color: #4169E1; " + 
+                             "-fx-border-width: 2px; -fx-border-radius: 8px; -fx-background-radius: 8px;");
+        inventoryList.setCellFactory(param -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                } else {
+                    // 检查是否是消息标识符
+                    if (item.startsWith("[") && item.endsWith("]")) {
+                        setText(item);
+                        setStyle("-fx-padding: 10px; -fx-background-color: #f0f0f0; -fx-text-fill: #707070; -fx-font-style: italic;");
+                    } else {
+                        // 根据物品类型添加适当的图标
+                        String icon = getItemIcon(item);
+                        setText(icon + " " + item);
+                        setStyle("-fx-padding: 10px; -fx-background-color: #ffffff; -fx-border-color: #e0e0e0; " +
+                               "-fx-border-width: 0 0 1 0; -fx-font-weight: normal;");
+                        // 鼠标悬停效果
+                        setOnMouseEntered(e -> setStyle("-fx-padding: 10px; -fx-background-color: #fff8e1; -fx-border-color: #e0e0e0; " + 
+                                                      "-fx-border-width: 0 0 1 0; -fx-font-weight: bold;"));
+                        setOnMouseExited(e -> setStyle("-fx-padding: 10px; -fx-background-color: #ffffff; -fx-border-color: #e0e0e0; " + 
+                                                     "-fx-border-width: 0 0 1 0; -fx-font-weight: normal;"));
+                    }
+                }
+            }
+        });
         inventoryList.setPrefHeight(300);
-          // 双击丢弃物品
+        
+        // 双击丢弃物品
         inventoryList.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 String selectedItem = inventoryList.getSelectionModel().getSelectedItem();
                 if (selectedItem != null && !selectedItem.startsWith("[")) {
-                    sendCommand("drop " + selectedItem);
+                    // 移除图标，获取纯物品名称
+                    final String itemName = extractItemName(selectedItem);
+                    sendCommand("drop " + itemName);
                     playItemDropAnimation();
                     
                     // 增强反馈
                     Platform.runLater(() -> {
                         addStatusEffect("丢弃物品", "🗑️", "rgba(255, 69, 0, 0.8)");
-                        appendMessage("⬇️ 尝试丢弃：" + selectedItem);
+                        appendMessage("⬇️ 尝试丢弃：" + itemName);
                     });
                 }
             }
@@ -548,16 +770,19 @@ public class ModernGameView implements GameView {
         // 背包操作按钮
         HBox inventoryActions = new HBox(5);
         inventoryActions.setAlignment(Pos.CENTER);
-          Button dropButton = createGameButton("丢弃", () -> {
+        
+        Button dropButton = createGameButton("丢弃", () -> {
             String selectedItem = inventoryList.getSelectionModel().getSelectedItem();
             if (selectedItem != null && !selectedItem.startsWith("[")) {
-                sendCommand("drop " + selectedItem);
+                // 移除图标，获取纯物品名称
+                final String itemName = extractItemName(selectedItem);
+                sendCommand("drop " + itemName);
                 playItemDropAnimation();
                 
                 // 增强反馈
                 Platform.runLater(() -> {
                     addStatusEffect("丢弃物品", "🗑️", "rgba(255, 69, 0, 0.8)");
-                    appendMessage("⬇️ 丢弃：" + selectedItem);
+                    appendMessage("⬇️ 丢弃：" + itemName);
                 });
             } else {
                 Platform.runLater(() -> {
@@ -570,12 +795,14 @@ public class ModernGameView implements GameView {
         Button useButton = createGameButton("使用", () -> {
             String selectedItem = inventoryList.getSelectionModel().getSelectedItem();
             if (selectedItem != null && !selectedItem.startsWith("[")) {
-                sendCommand("use " + selectedItem);
+                // 移除图标，获取纯物品名称
+                final String itemName = extractItemName(selectedItem);
+                sendCommand("use " + itemName);
                 
                 // 增强反馈
                 Platform.runLater(() -> {
                     addStatusEffect("使用物品", "⚡", "rgba(138, 43, 226, 0.8)");
-                    appendMessage("🔧 使用：" + selectedItem);
+                    appendMessage("🔧 使用：" + itemName);
                 });
             } else {
                 Platform.runLater(() -> {
@@ -589,6 +816,34 @@ public class ModernGameView implements GameView {
         
         panel.getChildren().addAll(inventoryLabel, inventoryList, inventoryActions);
         return panel;
+    }
+      /**
+     * 从显示文本中提取物品名称（去除图标）
+     */
+    protected String extractItemName(String itemText) {
+        if (itemText.length() > 2 && itemText.charAt(1) == ' ') {
+            return itemText.substring(2);
+        }
+        return itemText;
+    }
+    
+    /**
+     * 为物品选择适当的图标
+     */
+    protected String getItemIcon(String itemName) {
+        String lowerName = itemName.toLowerCase();
+        if (lowerName.contains("钥匙")) return "🔑";
+        if (lowerName.contains("药水") || lowerName.contains("药剂")) return "🧪";
+        if (lowerName.contains("剑") || lowerName.contains("刀")) return "🗡️";
+        if (lowerName.contains("盾") || lowerName.contains("护甲")) return "🛡️";
+        if (lowerName.contains("食物") || lowerName.contains("面包") || lowerName.contains("苹果")) return "🍎";
+        if (lowerName.contains("书") || lowerName.contains("卷轴")) return "📜";
+        if (lowerName.contains("金币") || lowerName.contains("钱")) return "💰";
+        if (lowerName.contains("地图")) return "🗺️";
+        if (lowerName.contains("戒指") || lowerName.contains("项链") || lowerName.contains("宝石")) return "💍";
+        if (lowerName.contains("精灵球") || lowerName.contains("球")) return "⚪";
+        // 默认图标
+        return "🧰";
     }
     
     /**
@@ -978,29 +1233,83 @@ public class ModernGameView implements GameView {
             fadeOut.play();
         }
     }
-    
-    /**
+      /**
      * 更新房间背景
      */
     private void updateRoomBackground(String roomName) {
+        if (roomBackgroundPane == null) return;
+        
         String backgroundPath = roomBackgrounds.getOrDefault(
             roomName.toLowerCase(), 
             roomBackgrounds.get("default")
         );
           try {
-            // 验证背景图片是否可以加载
-            new Image(getClass().getResourceAsStream(backgroundPath));
-            roomBackgroundPane.setStyle(
-                "-fx-background-image: url('" + backgroundPath + "');" +
-                "-fx-background-size: cover;" +
-                "-fx-background-position: center;" +
-                "-fx-background-repeat: no-repeat;"
-            );
+            // 尝试使用文件路径加载背景图片
+            if (backgroundPath.startsWith("file:")) {
+                Image backgroundImage = new Image(backgroundPath);
+                if (!backgroundImage.isError()) {
+                    // 图片加载成功
+                    roomBackgroundPane.setStyle(
+                        "-fx-background-image: url('" + backgroundPath + "');" +
+                        "-fx-background-size: cover;" +
+                        "-fx-background-position: center;" +
+                        "-fx-background-repeat: no-repeat;" +
+                        "-fx-border-radius: 15px;" +
+                        "-fx-background-radius: 15px;"
+                    );
+                    return;
+                }
+            } else {
+                // 尝试使用资源路径加载
+                java.io.InputStream imageStream = getClass().getResourceAsStream(backgroundPath);
+                if (imageStream != null) {
+                    Image backgroundImage = new Image(imageStream);
+                    if (!backgroundImage.isError()) {
+                        // 图片加载成功
+                        roomBackgroundPane.setStyle(
+                            "-fx-background-image: url('" + backgroundPath + "');" +
+                            "-fx-background-size: cover;" +
+                            "-fx-background-position: center;" +
+                            "-fx-background-repeat: no-repeat;" +
+                            "-fx-border-radius: 15px;" +
+                            "-fx-background-radius: 15px;"
+                        );
+                        return;
+                    }
+                }
+            }
         } catch (Exception e) {
-            // 如果加载失败，使用默认颜色背景
-            roomBackgroundPane.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #87CEEB, #98FB98);"
-            );
+            // 图片加载失败，使用颜色背景
+        }
+        
+        // 根据房间类型使用不同的颜色背景
+        String backgroundStyle = getRoomColorBackground(roomName.toLowerCase());
+        roomBackgroundPane.setStyle(backgroundStyle);
+    }
+      /**
+     * 根据房间名称获取颜色背景
+     */
+    private String getRoomColorBackground(String roomName) {
+        String baseStyle = "-fx-border-radius: 15px; -fx-background-radius: 15px; -fx-border-color: #4169E1; -fx-border-width: 2px;";
+        
+        // 清理房间名称
+        String cleanName = roomName.toLowerCase().trim();
+        cleanName = cleanName.replaceAll("^in (a|the) ", "").replaceAll("^outside (a|the) ", "");
+        
+        if (cleanName.contains("office")) {
+            return baseStyle + "-fx-background-color: linear-gradient(to bottom, #E6F3FF, #B3D9FF);";
+                } else if (cleanName.contains("lab")) {
+            return baseStyle + "-fx-background-color: linear-gradient(to bottom, #F0FFF0, #E0FFE0);";
+        } else if (cleanName.contains("lecture") || cleanName.contains("theater")) {
+            return baseStyle + "-fx-background-color: linear-gradient(to bottom, #FFF8E1, #FFE0B2);";
+        } else if (cleanName.contains("pub") || cleanName.contains("tavern")) {
+            return baseStyle + "-fx-background-color: linear-gradient(to bottom, #FFF3E0, #FFE0B2);";
+        } else if (cleanName.contains("campus") || cleanName.contains("outside")) {
+            return baseStyle + "-fx-background-color: linear-gradient(to bottom, #E8F5E8, #A5D6A7);";
+        } else if (cleanName.contains("magic") || cleanName.contains("mysterious")) {
+            return baseStyle + "-fx-background-color: linear-gradient(to bottom, #E1BEE7, #CE93D8);";
+        } else {
+            return baseStyle + "-fx-background-color: linear-gradient(to bottom, #87CEEB, #98FB98);";
         }
     }
     
@@ -1213,8 +1522,7 @@ public class ModernGameView implements GameView {
             appendMessage("  • quit - 退出游戏");
             appendMessage("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         });
-    }
-      @Override
+    }    @Override
     public void updateRoomView(String roomName, String description, Map<String, String> exits, List<String> items) {
         Platform.runLater(() -> {
             // 记录之前的房间名称
@@ -1226,6 +1534,9 @@ public class ModernGameView implements GameView {
             
             // 更新房间描述
             roomDescriptionArea.setText(description);
+            
+            // 更新小地图位置 - 这是关键修复
+            updateCurrentPositionOnMap();
             
             // 更新房间物品列表
             roomItemsList.getItems().clear();
@@ -1280,6 +1591,8 @@ public class ModernGameView implements GameView {
             }
         });
     }
+    
+    // 注意：这里删除了重复定义的方法，使用前面的实现
     
     /**
      * 更新方向按钮状态
@@ -1341,8 +1654,51 @@ public class ModernGameView implements GameView {
         // 默认构造函数，用于工厂模式创建
     }
     
-    public void setPrimaryStage(Stage primaryStage) {
-        this.primaryStage = primaryStage;
+    /**
+     * 设置主舞台，并初始化界面
+     * @param stage JavaFX舞台
+     */
+    public void setPrimaryStage(Stage stage) {
+        this.primaryStage = stage;
+        createModernUI();
+    }
+    
+    /**
+     * 启动现代化界面
+     */
+    public void start() {
+        // 确保UI已经加载
+        if (this.primaryStage == null || this.primaryStage.getScene() == null) {
+            throw new IllegalStateException("UI未初始化，请先调用setPrimaryStage方法");
+        }
+        
+        // 初始化游戏状态
+        currentRoomName = ""; // 初始设为空，将在游戏开始后更新
+        
+        // 移除不必要的Explorer栏（如果存在）
+        if (mainContainer.getTop() instanceof HBox) {
+            HBox header = (HBox) mainContainer.getTop();
+            if (header.getStyleClass().contains("explorer")) {
+                mainContainer.setTop(createGameHeader()); // 使用我们自定义的游戏头部替代Explorer
+            }
+        }
+        
+        // 更新地图显示
+        Platform.runLater(() -> {
+            initializeMapGrid();
+            updateCurrentPositionOnMap();
+        });
+        
+        // 确保所有UI组件已正确初始化
+        Platform.runLater(() -> {
+            if (roomItemsList != null && roomItemsList.getItems() == null) {
+                roomItemsList.getItems().add("[等待加载...]");
+            }
+            
+            if (inventoryList != null && inventoryList.getItems() == null) {
+                inventoryList.getItems().add("[背包为空]");
+            }
+        });
     }
     
     @Override

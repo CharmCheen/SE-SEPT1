@@ -991,8 +991,7 @@ public class JavaFXView implements GameView {
         gc.setFont(new javafx.scene.text.Font(9));
         gc.fillText("当前位置", miniMapCanvas.getWidth()/2, miniMapCanvas.getHeight()/2 + 18);
     }
-    
-    /**
+      /**
      * 更新小地图显示
      * 
      * @param roomName 房间名称
@@ -1003,11 +1002,11 @@ public class JavaFXView implements GameView {
         javafx.scene.canvas.GraphicsContext gc = miniMapCanvas.getGraphicsContext2D();
         
         // 重新绘制地图背景
-        gc.setFill(javafx.scene.paint.Color.rgb(30, 30, 38));
+        gc.setFill(javafx.scene.paint.Color.rgb(20, 25, 35));
         gc.fillRect(0, 0, miniMapCanvas.getWidth(), miniMapCanvas.getHeight());
         
         // 绘制网格线
-        gc.setStroke(javafx.scene.paint.Color.rgb(70, 70, 80));
+        gc.setStroke(javafx.scene.paint.Color.rgb(70, 75, 85));
         gc.setLineWidth(0.5);
         
         // 绘制水平线
@@ -1026,15 +1025,23 @@ public class JavaFXView implements GameView {
         double centerX = miniMapCanvas.getWidth() / 2;
         double centerY = miniMapCanvas.getHeight() / 2;
         
-        // 绘制当前位置
-        gc.setFill(javafx.scene.paint.Color.rgb(92, 124, 250));
-        gc.fillOval(centerX - 8, centerY - 8, 16, 16);
+        // 绘制当前位置 - 更醒目的设计
+        gc.setFill(javafx.scene.paint.Color.rgb(255, 215, 0)); // 金色
+        gc.fillOval(centerX - 10, centerY - 10, 20, 20);
+        
+        // 添加边框
+        gc.setStroke(javafx.scene.paint.Color.rgb(255, 140, 0)); // 橙色边框
+        gc.setLineWidth(2);
+        gc.strokeOval(centerX - 10, centerY - 10, 20, 20);
         
         // 添加房间名称
         gc.setFill(javafx.scene.paint.Color.WHITE);
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
-        gc.setFont(new javafx.scene.text.Font(9));
-        gc.fillText(roomName, centerX, centerY - 12);
+        gc.setFont(new javafx.scene.text.Font("Arial", 9));
+        
+        // 显示房间名称（简化）
+        String displayName = roomName.length() > 8 ? roomName.substring(0, 6) + ".." : roomName;
+        gc.fillText(displayName, centerX, centerY - 15);
         
         // 绘制出口连接
         if (exits != null && !exits.isEmpty()) {
@@ -1048,41 +1055,51 @@ public class JavaFXView implements GameView {
                 
                 switch (direction.toLowerCase()) {
                     case "north":
-                        destY = centerY - 30;
+                        destY = centerY - 35;
                         break;
                     case "south":
-                        destY = centerY + 30;
+                        destY = centerY + 35;
                         break;
                     case "east":
-                        destX = centerX + 30;
+                        destX = centerX + 35;
                         break;
                     case "west":
-                        destX = centerX - 30;
+                        destX = centerX - 35;
                         break;
                     case "up":
-                        destX = centerX + 20;
-                        destY = centerY - 20;
+                        destX = centerX + 25;
+                        destY = centerY - 25;
                         break;
                     case "down":
-                        destX = centerX - 20;
-                        destY = centerY + 20;
+                        destX = centerX - 25;
+                        destY = centerY + 25;
                         break;
                 }
                 
                 // 绘制连接线
-                gc.setStroke(javafx.scene.paint.Color.rgb(120, 120, 190));
+                gc.setStroke(javafx.scene.paint.Color.rgb(100, 150, 255));
                 gc.setLineWidth(2);
                 gc.strokeLine(centerX, centerY, destX, destY);
                 
                 // 绘制目标房间
-                gc.setFill(javafx.scene.paint.Color.rgb(70, 70, 110));
+                gc.setFill(javafx.scene.paint.Color.rgb(70, 120, 200));
                 gc.fillOval(destX - 6, destY - 6, 12, 12);
                 
-                // 添加目标房间名称
-                gc.setFill(javafx.scene.paint.Color.rgb(180, 180, 200));
-                gc.fillText(destination, destX, destY + 15);
+                // 添加目标房间名称（简化）
+                gc.setFill(javafx.scene.paint.Color.rgb(180, 200, 255));
+                gc.setFont(new javafx.scene.text.Font("Arial", 7));
+                String destDisplayName = destination.length() > 6 ? destination.substring(0, 4) + ".." : destination;
+                gc.fillText(destDisplayName, destX, destY + 15);
             }
         }
+        
+        // 添加指南针方向指示
+        gc.setFill(javafx.scene.paint.Color.rgb(180, 180, 200));
+        gc.setFont(new javafx.scene.text.Font("Arial", 8));
+        gc.fillText("N", centerX, 12);
+        gc.fillText("S", centerX, miniMapCanvas.getHeight() - 4);
+        gc.fillText("W", 8, centerY + 3);
+        gc.fillText("E", miniMapCanvas.getWidth() - 8, centerY + 3);
     }
     
     /**

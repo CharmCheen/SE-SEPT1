@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" 
+    fx:id="mainContainer" prefWidth="1400" prefHeight="900" 
+    minWidth="1200" minHeight="800" stylesheets="/css/modern-pokemon-style.css,/css/enhanced-layout.css">
+
+    <!-- 顶部标题区 -->
+    <top>
+        <HBox styleClass="game-header" alignment="CENTER">
+            <padding>
+                <Insets top="10" right="20" bottom="10" left="20" />
+            </padding>
+            <children>
+                <StackPane styleClass="player-avatar" prefWidth="80" prefHeight="80">
+                    <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
+                        <Image url="/images/characters/player.png" />
+                    </ImageView>
+                </StackPane>
+                
+                <VBox styleClass="player-info-box" HBox.hgrow="ALWAYS">
+                    <Label styleClass="player-name" text="玩家名称" />
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="负重:" />
+                        <ProgressBar fx:id="weightProgressBar" styleClass="weight-bar" progress="0.5" />
+                    </HBox>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="经验:" />
+                        <ProgressBar fx:id="expProgressBar" styleClass="exp-bar" progress="0.3" />
+                    </HBox>
+                </VBox>
+            </children>
+        </HBox>
+    </top>
+
+    <!-- 主游戏区域 -->
+    <center>
+        <HBox styleClass="game-main, balanced-hbox">
+            <!-- 左侧面板（背包+小地图） -->
+            <VBox styleClass="left-panel">
+                <Label styleClass="section-header" text="背包物品" />
+                <VBox styleClass="inventory-panel">
+                    <ListView fx:id="inventoryListView" styleClass="item-list" VBox.vgrow="ALWAYS" />
+                </VBox>
+                
+                <Label styleClass="section-header" text="小地图" />
+                <VBox styleClass="mini-map">
+                    <ScrollPane styleClass="map-scroll-pane, custom-scroll-pane" fitToWidth="true" prefHeight="200" maxHeight="220">
+                        <StackPane fx:id="mapContainer" prefWidth="280" prefHeight="280">
+                            <!-- 地图内容会动态加载 -->
+                        </StackPane>
+                    </ScrollPane>
+                </VBox>
+            </VBox>
+            
+            <!-- 中央房间显示区域 -->
+            <VBox HBox.hgrow="ALWAYS" styleClass="room-display">
+                <Label fx:id="roomNameLabel" styleClass="room-title" text="当前房间名称" />
+                
+                <StackPane styleClass="room-background" VBox.vgrow="ALWAYS">
+                    <ImageView fx:id="roomBackgroundImage" preserveRatio="true" />
+                </StackPane>
+                
+                <TextArea fx:id="roomDescriptionArea" styleClass="room-description" 
+                          editable="false" wrapText="true" prefRowCount="3" />
+                
+                <VBox styleClass="room-items">
+                    <Label text="房间物品:" />
+                    <ListView fx:id="roomItemsListView" prefHeight="100" />
+                </VBox>
+                
+                <!-- 底部消息区域 -->
+                <VBox VBox.vgrow="ALWAYS">
+                    <Label text="游戏消息:" />
+                    <TextArea fx:id="messageArea" styleClass="message-display"
+                              editable="false" wrapText="true" prefHeight="120" maxHeight="150" 
+                              VBox.vgrow="ALWAYS" />
+                </VBox>
+            </VBox>
+            
+            <!-- 右侧控制面板 -->
+            <VBox styleClass="control-panel">
+                <Label styleClass="section-header" text="移动方向" />
+                <GridPane styleClass="direction-buttons" alignment="CENTER">
+                    <Button fx:id="northButton" text="北" styleClass="direction-button"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                    <Button fx:id="westButton" text="西" styleClass="direction-button"
+                           GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                    <Button fx:id="eastButton" text="东" styleClass="direction-button"
+                           GridPane.rowIndex="1" GridPane.columnIndex="2" />
+                    <Button fx:id="southButton" text="南" styleClass="direction-button"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                </GridPane>
+                
+                <Label styleClass="section-header" text="游戏动作" />
+                <VBox styleClass="action-buttons">
+                    <Button fx:id="takeButton" text="拾取物品" styleClass="game-button" maxWidth="Infinity" />
+                    <Button fx:id="dropButton" text="丢弃物品" styleClass="game-button" maxWidth="Infinity" />
+                    <Button fx:id="useButton" text="使用物品" styleClass="game-button" maxWidth="Infinity" />
+                    <Button fx:id="lookButton" text="查看" styleClass="game-button" maxWidth="Infinity" />
+                    <Button fx:id="helpButton" text="帮助" styleClass="game-button" maxWidth="Infinity" />
+                </VBox>
+                
+                <Region VBox.vgrow="ALWAYS" /> <!-- 弹性空间 -->
+                
+                <VBox spacing="10">
+                    <Label text="命令输入:" />
+                    <TextField fx:id="commandField" promptText="输入命令..." />
+                    <Button fx:id="sendButton" text="发送命令" styleClass="game-button" maxWidth="Infinity" />
+                </VBox>
+            </VBox>
+        </HBox>
+    </center>
+    
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" padding="5">
+            <Button fx:id="quitButton" text="退出游戏" />
+        </HBox>
+    </bottom>
+</BorderPane>

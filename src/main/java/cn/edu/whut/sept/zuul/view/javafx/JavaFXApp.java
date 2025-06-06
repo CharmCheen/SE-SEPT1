@@ -19,12 +19,11 @@ import javafx.stage.Stage;
 public class JavaFXApp extends Application {
       private CommandController controller;
     private ModernGameView view;
-    
-    @Override
+      @Override
     public void start(Stage primaryStage) {
         try {
-            // 创建现代化游戏视图并设置主舞台
-            view = new ModernGameView(primaryStage);
+            // 创建增强版游戏视图并设置主舞台
+            view = new EnhancedGameView(primaryStage);
             
             // 创建游戏服务
             GameService gameService = new GameServiceImpl();
