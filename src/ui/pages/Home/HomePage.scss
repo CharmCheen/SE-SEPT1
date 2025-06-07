@@ -2,7 +2,7 @@
   width: 100%;
   height: 100%;
   padding: 32px 0;
-  background-image: url('../../assets/background.png');
+  background-image: url('/background.png');
   background-blend-mode: overlay;
   background-position: center;
   background-size: cover;
@@ -19,7 +19,6 @@
     box-shadow: 0 2px 16px 0 rgba(0,0,0,0.10);
   }
   .home-card{
-    padding: 32px 24px;
     border-radius: none;
     box-shadow:none;
     min-width: 320px;
@@ -29,6 +28,6 @@
     flex-direction: column;
     align-items: center;
     background: transparent;
-    margin-bottom: 300px;
+    margin-bottom: 400px;
   }
 }
