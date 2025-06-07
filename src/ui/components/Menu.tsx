@@ -22,8 +22,8 @@ const AppMenu: React.FC = () => {
                 selectedKeys={[location.pathname]}  // 动态选中状态
                 onClick={onClick}  // 事件绑定到整个菜单
             >
-                <AntdMenu.Item className='menu-item' key="/game"><Image src='/Start.png'/></AntdMenu.Item>
-                <AntdMenu.Item className='menu-item' key="/settings"><Image src='/Settings.png'/></AntdMenu.Item>
+                <AntdMenu.Item className='menu-item' key="/game"><Image preview={false} src='/Start.png'/></AntdMenu.Item>
+                <AntdMenu.Item className='menu-item' key="/settings"><Image preview={false} src='/Settings.png'/></AntdMenu.Item>
             </AntdMenu>
         </div>
     )

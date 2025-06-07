@@ -1,62 +1,447 @@
 .GamePage {
   width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 32px 0;
-  background: rgba(255,255,255,0.97);
-  border-radius: 18px;
-  box-shadow: 0 6px 32px 0 rgba(0,0,0,0.10);
+  height: 100%;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-height: 60vh;
   box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+  background: rgba(202, 184, 184, 0.97);
 }
-.GamePage h2 {
-  font-size: 2rem;
+
+.game-layout {
+  position: relative;
+  flex: 1;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.game-main {  
+  flex: 1;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.room-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #e3eafc url('@/ui/assets/ui/game_background.png');
+  background-size: cover;
+  background-position: center;
+  
+  & > div {
+    width: 100%;
+    height: 100%;
+  }
+  
+  canvas {
+    outline: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.game-sidebar {
+  position: absolute;
+  max-width: 280px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.left-sidebar {
+  left: 20px;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.right-sidebar {
+  right: 20px;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.game-controls {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(5px);
+  border-radius: 12px;
+  padding: 10px 15px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* 游戏提示区域 */
+.game-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-align: center;
+  z-index: 100;
+  max-width: 80%;
+}
+
+.section-title {
+  font-weight: bold;
+  margin-bottom: 10px;
   color: #1a237e;
-  margin-bottom: 1.2rem;
-  font-weight: 700;
+  font-size: 1.1rem;
 }
+
+/* 迷你地图样式 */
+.minimap-container {
+  margin-bottom: 15px;
+  perspective: 1000px;
+  overflow: hidden;
+}
+
+.minimap-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.1);
+  padding: 12px;
+  border-radius: 8px;
+  transform: rotateX(45deg) rotateZ(45deg);
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+  position: relative;
+}
+
+.minimap-grid:hover {
+  transform: rotateX(35deg) rotateZ(45deg);
+}
+
+.map-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: transparent;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.3s ease;
+}
+
+.map-cell.visited {
+  background: transparent;
+  transform-style: preserve-3d;
+}
+
+.map-cell.visited:before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #90caf9;
+  transform: translateZ(-5px);
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+}
+
+.map-cell.current {
+  background: transparent;
+  transform-style: preserve-3d;
+}
+
+.map-cell.current:before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #1976d2;
+  transform: translateZ(0);
+  box-shadow: 0 0 10px rgba(25, 118, 210, 0.7);
+}
+
+.minimap-player {
+  position: absolute;
+  width: 90%;
+  height: 90%;
+  top: 5%;
+  left: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateZ(10px);
+  transform-style: preserve-3d;
+}
+
+.minimap-player-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform: rotateX(-45deg) rotateZ(-45deg);
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+}
+
+/* 3D方块边缘 */
+.map-cell.visited:after, .map-cell.current:after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  bottom: -6px;
+  left: 0;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+}
+
+.map-cell.visited:before {
+  transform: translateZ(-8px);
+}
+
+.map-cell.current:before {
+  transform: translateZ(-4px);
+}
+
 .GamePage p {
   font-size: 1.1rem;
   color: #444;
   margin-bottom: 2rem;
+} 
+
+.room-info, .room-items, .bag-items {
+  margin-bottom: 20px;
 }
-.room-info {
-  margin-bottom: 2rem;
-}
+
 .room-name {
   font-size: 1.5rem;
   font-weight: bold;
   color: #1a237e;
   margin-bottom: 0.5rem;
 }
+
 .room-desc {
   font-size: 1.1rem;
   color: #444;
 }
+
 .exits {
-  margin-bottom: 1.5rem;
+  margin-bottom: 20px;
   font-size: 1.1rem;
 }
-.exit-btn {
-  margin: 0 0.5rem;
-  padding: 0.5rem 1.2rem;
+
+.exit-btn, .action-btn {
+  margin: 0.25rem 0.25rem 0 0;
+  padding: 0.4rem 0.8rem;
   border: none;
   border-radius: 6px;
   background: #1976d2;
   color: #fff;
-  font-size: 1rem;
+  font-size: 0.9rem;  
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.1s;
 }
-.exit-btn:hover {
+
+.exit-btn:hover, .action-btn:hover {
   background: #1565c0;
+  transform: translateY(-1px);
 }
+
+.primary-btn {
+  background: #2e7d32;
+}
+
+.primary-btn:hover {
+  background: #1b5e20;
+}
+
 .game-message {
-  margin-top: 1.5rem;
   color: #d84315;
   font-weight: bold;
   font-size: 1.1rem;
+}
+
+.compass-north {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  transform: rotateX(-45deg) rotateZ(45deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #d32f2f;
+  font-weight: bold;
+  z-index: 10;
+}
+
+.north-arrow {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.north-label {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* 响应式调整 */
+@media (max-width: 1200px) {
+  .game-sidebar {
+    max-width: 250px;
+    font-size: 0.9rem;
+    padding: 12px;
+  }
+  
+  .section-title {
+    font-size: 1rem;
+  }
+  
+  .exit-btn, .action-btn {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+  }
+  
+  .room-name {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .left-sidebar, .right-sidebar {
+    max-width: 200px;
+    max-height: 80vh;
+    font-size: 0.85rem;
+  }
+  
+  .game-sidebar {
+    padding: 10px;
+  }
+  
+  .exit-btn, .action-btn {
+    margin: 0.2rem 0.2rem 0 0;
+    padding: 0.25rem 0.5rem;
+  }
+  
+  .game-controls {
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .game-controls {
+    position: absolute;
+    bottom: 20px;
+    top: unset;
+    width: fit-content;
+    max-width: calc(100% - 40px);
+  }
+  
+  .game-hint {
+    bottom: 80px;
+  }
+  
+  .right-sidebar {
+    display: none;
+  }
+  
+  .left-sidebar {
+    left: 10px;
+    top: 10px;
+    max-width: 180px;
+    max-height: 60vh;
+  }
+}
+
+// ESC菜单样式
+.esc-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
+  backdrop-filter: blur(5px);
+}
+
+.esc-menu-content {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  padding: 24px;
+  width: 350px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  
+  h2 {
+    color: #1a237e;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+  }
+}
+
+.menu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.menu-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-btn {
+  padding: 12px 20px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  &:hover {
+    background: #1565c0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
 }
