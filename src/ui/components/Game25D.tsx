@@ -1,11 +1,11 @@
 import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrthographicCamera, Billboard, useTexture } from '@react-three/drei';
+import { OrthographicCamera, Billboard, useTexture, useGLTF, useAnimations, useFBX } from '@react-three/drei';
+import { TGALoader } from 'three-stdlib';
 import { AxesHelper } from 'three';
-import head from '@/ui/assets/textures/character_head.png';
-import body from '@/ui/assets/textures/character_body.png';
 import ground_stone from '@/ui/assets/textures/ground_stone.png';
+import ground_grass from '@/ui/assets/textures/ground_grass.png';
 import weapon from '@/ui/assets/items/W_Throw001.png';
 import food from '@/ui/assets/items/food.png';
 import shield from '@/ui/assets/items/shield.png';
@@ -21,7 +21,6 @@ interface Game25DProps {
 // 游戏对象默认高度
 const GROUND_LEVEL = 0.01;
 const ITEM_HEIGHT = 0.1;
-const PLAYER_HEIGHT = 0.9;
 
 // 精灵方向枚举
 const Direction = {
@@ -42,22 +41,13 @@ const Player = ({ playerPos, bounds }: {
   playerPos: [number, number, number]; 
   bounds: {minX: number; maxX: number; minZ: number; maxZ: number} 
 }) => {
-
+  const { camera } = useThree();
+  const { scene:pikachu, animations } = useGLTF('src/ui/assets/models/pikachu/pikachu.gltf');
+  const actions = useAnimations(animations, pikachu);
   const [direction, setDirection] = useState<DirectionType>(Direction.DOWN);
   const [isMoving, setIsMoving] = useState(false);
   const groupRef = useRef<THREE.Group>(null!);
-  
-  // 四肢动画引用
-  const leftArmRef = useRef<THREE.Group>(null!);
-  const rightArmRef = useRef<THREE.Group>(null!);
-  const leftLegRef = useRef<THREE.Group>(null!);
-  const rightLegRef = useRef<THREE.Group>(null!);
-  
-  // 手肘和膝盖引用（用于弯曲动画）
-  const leftElbowRef = useRef<THREE.Group>(null!);
-  const rightElbowRef = useRef<THREE.Group>(null!);
-  const leftKneeRef = useRef<THREE.Group>(null!);
-  const rightKneeRef = useRef<THREE.Group>(null!);
+  let rotation = 0;
   
   // 目标位置和移动速度
   const moveSpeed = useRef(0.1);  // 增加移动速度
@@ -82,16 +72,6 @@ const Player = ({ playerPos, bounds }: {
       }
     }
   }, [playerPos]);
-  
-  // 动画状态
-  const animation = useRef({
-    frameTime: 0,
-    currentFrame: 0,
-    framesPerDirection: 4,
-    animationSpeed: 0.15,
-    limbSwingProgress: 0,
-    limbSwingSpeed: 10 // 提高手臂和腿部摆动的速度
-  });
   
   // 更新移动方向和角色朝向
   const updateDirection = useCallback(() => {
@@ -161,39 +141,47 @@ const Player = ({ playerPos, bounds }: {
     };
   }, [updateDirection]);
 
-  const { camera } = useThree();
   // 移动和动画逻辑
-  useFrame((state, delta) => {
+  useFrame(() => {
     // 处理移动
     if (isMoving) {
-
+      actions.actions['Walking']?.play();
+      actions.actions['Idle']?.stop();
       // 根据当前方向更新目标位置
       const moveVector = new THREE.Vector3(0, 0, 0);
       
       switch (direction) {
         case Direction.UP:
           moveVector.set(0, 0, -moveSpeed.current);
+          rotation = Math.PI;
           break;
         case Direction.UP_RIGHT:
           moveVector.set(moveSpeed.current * 0.707, 0, -moveSpeed.current * 0.707);
+          rotation = 3*Math.PI/4;
           break;
         case Direction.RIGHT:
           moveVector.set(moveSpeed.current, 0, 0);
+          rotation = Math.PI/2;
           break;
         case Direction.DOWN_RIGHT:
           moveVector.set(moveSpeed.current * 0.707, 0, moveSpeed.current * 0.707);
+          rotation = Math.PI/4;
           break;
         case Direction.DOWN:
           moveVector.set(0, 0, moveSpeed.current);
+          rotation = 0;
           break;
         case Direction.DOWN_LEFT:
           moveVector.set(-moveSpeed.current * 0.707, 0, moveSpeed.current * 0.707);
+          rotation = -Math.PI/4;
           break;
         case Direction.LEFT:
           moveVector.set(-moveSpeed.current, 0, 0);
+          rotation = -Math.PI/2;
           break;
         case Direction.UP_LEFT:
           moveVector.set(-moveSpeed.current * 0.707, 0, -moveSpeed.current * 0.707);
+          rotation = -3*Math.PI/4;
           break;
       }
       
@@ -207,262 +195,24 @@ const Player = ({ playerPos, bounds }: {
       // 直接更新group位置，避免使用状态更新的延迟
       if (groupRef.current) {
         groupRef.current.position.copy(currentPos.current);
-        camera.position.set(currentPos.current.x, currentPos.current.y+15, currentPos.current.z+15);
+        pikachu.rotation.set(0, rotation, 0);
+        camera.position.set(currentPos.current.x, currentPos.current.y+45, currentPos.current.z+45);
         camera.lookAt(currentPos.current.x, currentPos.current.y-15, currentPos.current.z-15);
       }
-      
-      // 更新动画
-      animation.current.frameTime += delta;
-      if (animation.current.frameTime > animation.current.animationSpeed) {
-        animation.current.frameTime = 0;
-        animation.current.currentFrame = (animation.current.currentFrame + 1) % animation.current.framesPerDirection;
-      }
-      
-      // 更新手臂和腿部摆动动画
-      animation.current.limbSwingProgress += delta * animation.current.limbSwingSpeed;
-      
-      // 手臂摆动 - 使用正弦函数实现前后摆动
-      if (leftArmRef.current && rightArmRef.current) {
-        // 交替摆动手臂，增加自然运动感
-        const leftArmSwing = Math.sin(animation.current.limbSwingProgress) * 0.6;
-        const rightArmSwing = Math.sin(animation.current.limbSwingProgress + Math.PI) * 0.6;
-        
-        leftArmRef.current.rotation.x = leftArmSwing;
-        rightArmRef.current.rotation.x = rightArmSwing;
-        
-        // 手肘弯曲 - 根据摆动的阶段实现不同程度的弯曲
-        if (leftElbowRef.current && rightElbowRef.current) {
-          // 手臂向前摆动时增加弯曲，向后摆动时减少弯曲
-          const leftElbowBend = Math.abs(Math.sin(animation.current.limbSwingProgress)) * 0.4;
-          const rightElbowBend = Math.abs(Math.sin(animation.current.limbSwingProgress + Math.PI)) * 0.4;
-          
-          leftElbowRef.current.rotation.x = -leftElbowBend;
-          rightElbowRef.current.rotation.x = -rightElbowBend;
-        }
-      }
-      
-      // 腿部摆动 - 使用正弦函数实现前后摆动
-      if (leftLegRef.current && rightLegRef.current) {
-        // 交替摆动腿，增加自然运动感
-        const leftLegSwing = Math.sin(animation.current.limbSwingProgress) * 0.7;
-        const rightLegSwing = Math.sin(animation.current.limbSwingProgress + Math.PI) * 0.7;
-        
-        leftLegRef.current.rotation.x = leftLegSwing;
-        rightLegRef.current.rotation.x = rightLegSwing;
-        
-        // 膝盖弯曲 - 根据摆动的阶段实现不同程度的弯曲
-        if (leftKneeRef.current && rightKneeRef.current) {
-          // 向前摆动时增加弯曲，向后摆动时减少弯曲
-          // 使用余弦函数使弯曲更加自然
-          const leftKneeBend = -Math.max(0, Math.cos(animation.current.limbSwingProgress)) * 0.8;
-          const rightKneeBend = -Math.max(0, Math.cos(animation.current.limbSwingProgress + Math.PI)) * 0.8;
-          
-          leftKneeRef.current.rotation.x = leftKneeBend;
-          rightKneeRef.current.rotation.x = rightKneeBend;
-        }
-      }
     } else {
+      actions.actions['Idle']?.play();
+      actions.actions['Walking']?.stop();
       // 即使不移动，也要确保group位置与currentPos一致
       if (groupRef.current) {
         groupRef.current.position.copy(currentPos.current);
       }
-      
-      // 重置手臂和腿部摆动到自然状态
-      if (leftArmRef.current && rightArmRef.current && leftLegRef.current && rightLegRef.current) {
-        // 平滑过渡到自然姿势
-        leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, 0, 0.1);
-        rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, 0, 0.1);
-        leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, 0, 0.1);
-        rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, 0, 0.1);
-        
-        // 重置弯曲
-        if (leftElbowRef.current && rightElbowRef.current && leftKneeRef.current && rightKneeRef.current) {
-          leftElbowRef.current.rotation.x = THREE.MathUtils.lerp(leftElbowRef.current.rotation.x, 0, 0.1);
-          rightElbowRef.current.rotation.x = THREE.MathUtils.lerp(rightElbowRef.current.rotation.x, 0, 0.1);
-          leftKneeRef.current.rotation.x = THREE.MathUtils.lerp(leftKneeRef.current.rotation.x, 0, 0.1);
-          rightKneeRef.current.rotation.x = THREE.MathUtils.lerp(rightKneeRef.current.rotation.x, 0, 0.1);
-        }
-      }
     }
   });
-  
-  // 使用简单的自定义3D模型来代替精灵图
+    
+  // 使用导入的3D模型来代替精灵图
   return (
     <group ref={groupRef} position={playerPos} scale={2.2}>
-      <Billboard follow={true} lockX={false} lockY={false} lockZ={false}>
-        {/* 角色头部 */}
-        <Billboard 
-          follow={false}
-          position={[0, PLAYER_HEIGHT + 0.95, 0.1]}  // 调整位置（x,y,z坐标）
-          rotation={[0, 0, 0]}    // 初始旋转角度（可选）
-        >
-          <mesh>
-            {/* 平面几何体（宽度3，高度2，控制图片显示大小） */}
-            <planeGeometry args={[2, 2]} />
-            {/* 基础材质（不受光照影响，适合2D图片） */}
-            <meshBasicMaterial 
-              map={useTexture(head)}  // 加载图片（路径根据实际调整）
-              transparent={true}                      // 支持透明背景
-              depthWrite={false}                      // 避免遮挡其他物体
-            />
-          </mesh>
-        </Billboard>
-
-        {/* 角色身体 */}
-        <mesh position={[0, PLAYER_HEIGHT + 0.3, -1]}>
-          <boxGeometry args={[0.6, 0.8, 0.4]} />
-          <meshStandardMaterial
-            color="royalblue" 
-          />
-        </mesh>
-        
-        {/* 左臂 - 使用group作为枢轴点 */}
-        <group 
-          ref={leftArmRef}
-          position={[-0.35, PLAYER_HEIGHT-0.1, 0]} 
-          rotation={[0, 0, -Math.PI/4]}
-        >
-          {/* 上臂 */}
-          <mesh position={[0, -0.15, 0]}>
-            <boxGeometry args={[0.2, 0.3, 0.2]} />
-            <meshStandardMaterial color="FFD580" />
-          </mesh>
-          
-          {/* 手肘关节 */}
-          <group 
-            ref={leftElbowRef}
-            position={[0, -0.3, 0]}
-          >
-            {/* 前臂 */}
-            <mesh position={[0, -0.15, 0]}>
-              <boxGeometry args={[0.18, 0.3, 0.18]} />
-              <meshStandardMaterial color="FFD580" />
-            </mesh>
-            
-            {/* 手 */}
-            <mesh position={[0, -0.3, 0.05]}>
-              <boxGeometry args={[0.2, 0.1, 0.25]} />
-              <meshStandardMaterial color="#FFD580" />
-            </mesh>
-          </group>
-        </group>
-        
-        {/* 右臂 - 使用group作为枢轴点 */}
-        <group 
-          ref={rightArmRef}
-          position={[0.35, PLAYER_HEIGHT-0.1, 0]} 
-          rotation={[0, 0, Math.PI/4]}
-        >
-          {/* 上臂 */}
-          <mesh position={[0, -0.15, 0]}>
-            <boxGeometry args={[0.2, 0.3, 0.2]} />
-            <meshStandardMaterial color="FFD580" />
-          </mesh>
-          
-          {/* 手肘关节 */}
-          <group 
-            ref={rightElbowRef}
-            position={[0, -0.3, 0]}
-          >
-            {/* 前臂 */}
-            <mesh position={[0, -0.15, 0]}>
-              <boxGeometry args={[0.18, 0.3, 0.18]} />
-              <meshStandardMaterial color="FFD580" />
-            </mesh>
-            
-            {/* 手 */}
-            <mesh position={[0, -0.3, 0.05]}>
-              <boxGeometry args={[0.2, 0.1, 0.25]} />
-              <meshStandardMaterial color="#FFD580" />
-            </mesh>
-          </group>
-        </group>
-
-        {/* 角色身体图片 */}
-        <Billboard 
-          follow={false}
-          position={[0.05, PLAYER_HEIGHT - 0.29, 1]}  // 调整位置（x,y,z坐标）
-          rotation={[0, 0, 0]}    // 初始旋转角度（可选）
-        >
-          <mesh>
-            {/* 平面几何体（宽度，高度，控制图片显示大小） */}
-            <planeGeometry args={[1.6, 0.7]} />
-            {/* 基础材质（不受光照影响，适合2D图片） */}
-            <meshBasicMaterial 
-              map={useTexture(body)}  // 加载图片（路径根据实际调整）
-              transparent={true}                      // 支持透明背景
-              depthWrite={false}                      // 避免遮挡其他物体
-            />
-          </mesh>
-        </Billboard>
-        
-        {/* 左腿 - 使用group作为枢轴点 */}
-        <group 
-          ref={leftLegRef}
-          position={[-0.2, PLAYER_HEIGHT + 0.05, 0]} 
-        >
-          {/* 大腿 */}
-          <mesh position={[0, -0.25, 0]}>
-            <boxGeometry args={[0.2, 0.5, 0.2]} />
-            <meshStandardMaterial color="#FFD580" />
-          </mesh>
-          
-          {/* 膝盖关节 */}
-          <group 
-            ref={leftKneeRef}
-            position={[0, -0.5, 0]}
-          >
-            {/* 小腿 */}
-            <mesh position={[0, -0.25, 0]}>
-              <boxGeometry args={[0.18, 0.5, 0.18]} />
-              <meshStandardMaterial color="#FFD580" />
-            </mesh>
-            
-            {/* 脚 */}
-            <mesh position={[0, -0.5, 0.1]}>
-              <boxGeometry args={[0.2, 0.1, 0.3]} />
-              <meshStandardMaterial color="#333333" />
-            </mesh>
-          </group>
-        </group>
-        
-        {/* 右腿 - 使用group作为枢轴点 */}
-        <group 
-          ref={rightLegRef}
-          position={[0.2, PLAYER_HEIGHT + 0.05, 0]} 
-        >
-          {/* 大腿 */}
-          <mesh position={[0, -0.25, 0]}>
-            <boxGeometry args={[0.2, 0.5, 0.2]} />
-            <meshStandardMaterial color="#FFD580" />
-          </mesh>
-          
-          {/* 膝盖关节 */}
-          <group 
-            ref={rightKneeRef}
-            position={[0, -0.5, 0]}
-          >
-            {/* 小腿 */}
-            <mesh position={[0, -0.25, 0]}>
-              <boxGeometry args={[0.18, 0.5, 0.18]} />
-              <meshStandardMaterial color="#FFD580" />
-            </mesh>
-            
-            {/* 脚 */}
-            <mesh position={[0, -0.5, 0.1]}>
-              <boxGeometry args={[0.2, 0.1, 0.3]} />
-              <meshStandardMaterial color="#333333" />
-            </mesh>
-          </group>
-        </group>
-        
-      </Billboard>
-      
-      {/* 角色阴影 - 作为平面 */}
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI/2, 0, 0]}>
-        <planeGeometry args={[1.0, 1.0]} />
-        <meshBasicMaterial color="black" opacity={0.25} transparent={true} depthWrite={false} />
-      </mesh>
+      <primitive object={pikachu}  scale={2.5} />
     </group>
   );
 };
@@ -518,23 +268,22 @@ const WorldItem = ({ position, name }: { position: [number, number, number], nam
 // 地面网格，使用程序化生成的纹理
 const Ground = ({ bounds }: { bounds: {minX: number; maxX: number; minZ: number; maxZ: number} }) => {
   // 加载地面纹理
-  const groundTexture = useTexture(ground_stone);
+  const groundTexture = useTexture(ground_grass);
   groundTexture.wrapS = THREE.RepeatWrapping;
   groundTexture.wrapT = THREE.RepeatWrapping;
   groundTexture.repeat.set(120, 40);
-  groundTexture.minFilter = THREE.LinearMipmapLinearFilter; // 缩小过滤（三线性）
-  groundTexture.magFilter = THREE.LinearFilter;     // 放大过滤（双线性）
-  groundTexture.anisotropy = 16; // 各向异性级别;
+  
   // 创建程序化的地面材质
   const groundMaterial = new THREE.MeshStandardMaterial({
     map: groundTexture,
     roughness: 1,
-    metalness: 0.2
+    metalness: 0.2,
+    side: THREE.DoubleSide
   });
   
   // 计算地面尺寸
-  const groundWidth = bounds.maxX - bounds.minX + 10;
-  const groundDepth = bounds.maxZ - bounds.minZ + 10;
+  const groundWidth = bounds.maxX - bounds.minX + 84;
+  const groundDepth = bounds.maxZ - bounds.minZ + 60;
   
   // 创建地面平面
   const planeGeometry = new THREE.PlaneGeometry(
@@ -637,56 +386,53 @@ const Ground = ({ bounds }: { bounds: {minX: number; maxX: number; minZ: number;
     </group>
   );
 };
-
 // 饥荒风格的装饰物
-const Decoration = ({ position, type }: { position: [number, number, number], type: string }) => {
+const Decoration = ({ position, type, tree, rotationY }: { position: [number, number, number], type: string, tree: THREE.Object3D, rotationY: number }) => {
   // 根据类型选择不同的装饰物
   let height = 0.5;
-  let scale = [1, 1, 1] as [number, number, number];
+  let scale = 1 as number;
   let color = '#3cb371'; // 默认绿色
   
   switch(type) {
     case 'tree':
       height = 1.5;
-      scale = [1.5, 2.5, 1.5];
+      scale = 2;
       color = '#228b22';
       break;
     case 'rock':
       height = 0.6;
-      scale = [1, 0.8, 1];
+      scale = 1;
       color = '#a9a9a9';
       break;
     case 'grass':
       height = 0.4;
-      scale = [0.8, 0.8, 0.8];
+      scale = 1;
       color = '#32cd32';
       break;
   }
   
   return (
     <group position={position}>
-      <Billboard follow={true}>
+      <Billboard follow={true} scale={scale}>
         {type === 'tree' && (
-          <>
-            {/* 树干 */}
-            <mesh position={[0, 1, 0]}>
-              <cylinderGeometry args={[0.2, 0.3, 2, 8]} />
-              <meshStandardMaterial color="#8b4513" />
-            </mesh>
+          // <>
+          //   {/* 树干 */}
+          //   <mesh position={[0, 1, 0]}>
+          //     <cylinderGeometry args={[0.2, 0.3, 2, 8]} />
+          //     <meshStandardMaterial color="#8b4513" />
+          //   </mesh>
             
-            {/* 树冠 */}
-            <mesh position={[0, 2.2, 0]}>
-              <coneGeometry args={[1.2, 2, 8]} />
-              <meshStandardMaterial color="#006400" />
-            </mesh>
-          </>
+          //   {/* 树冠 */}
+          //   <mesh position={[0, 2.2, 0]}>
+          //     <coneGeometry args={[1.2, 2, 8]} />
+          //     <meshStandardMaterial color="#006400" />
+          //   </mesh>
+          // </>
+          <primitive object={tree.clone()} scale={25} rotation={[0, rotationY, 0]}/>
         )}
         
         {type === 'rock' && (
-          <mesh position={[0, 0.4, 0]}>
-            <dodecahedronGeometry args={[0.7, 0]} />
-            <meshStandardMaterial color="#808080" roughness={0.8} />
-          </mesh>
+          <primitive object={tree.clone()} scale={10} rotation={[0, rotationY, 0]}/>
         )}
         
         {type === 'grass' && (
@@ -710,7 +456,7 @@ const Decoration = ({ position, type }: { position: [number, number, number], ty
       
       {/* 阴影 */}
       <mesh position={[0, 0.01, 0]} rotation={[-Math.PI/2, 0, 0]}>
-        <planeGeometry args={[scale[0] * 0.8, scale[2] * 0.8]} />
+        <planeGeometry args={[scale * 0.8, scale * 0.8]} />
         <meshBasicMaterial color="black" opacity={0.2} transparent={true} depthWrite={false} />
       </mesh>
     </group>
@@ -727,11 +473,13 @@ const generateDecorations = () => {
     const x = Math.random() * 100 - 50;
     const z = Math.random() * 100 - 50;
     const type = types[Math.floor(Math.random() * types.length)];
+    const rotationY = Math.random() * 2 * Math.PI;
     
     decorations.push({
       id: `decoration-${i}`,
-      position: [x, GROUND_LEVEL, z] as [number, number, number],
-      type
+      position: [x, GROUND_LEVEL+1 , z] as [number, number, number],
+      type,
+      rotationY
     });
   }
   
@@ -876,56 +624,74 @@ const FloatingItem = ({ position, imagePath, type = 'default' }: {
 
 // 主游戏场景
 const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, height }) => {
+  const bush = useFBX('src/ui/assets/models/items/bush/bush.FBX');
+  const bamboo = useFBX('src/ui/assets/models/items/bamboo/bamboo.FBX');
+  const hemp = useFBX('src/ui/assets/models/items/hemp/hemp.FBX');
+  const {scene:tree} = useGLTF('src/ui/assets/models/items/lowpoly_tree/lowpoly_tree.gltf');
+  const {nodes:stone} = useGLTF('src/ui/assets/models/items/stone/stone.gltf');
+  const {scene:flower} = useGLTF('src/ui/assets/models/items/flower/flower.gltf');
+  const stonearray = [stone.st1_low003, stone.st2_low003, stone.st3_low003, stone.st4_low003]
+  const loader = new TGALoader();
+  loader.setPath('src/ui/assets/models/items/');
+  const bambooTexture = loader.load('bamboo/diffuse.tga');
+  const bushTexture = loader.load('bush/diffuse.tga');
+  const hempTexture = loader.load('hemp/diffuse.tga');
+  bamboo.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.material.map = bambooTexture;
+    }
+  });
+  bush.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.material.map = bushTexture;
+    }
+  });
+  hemp.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.material.map = hempTexture;
+    }
+  });
   const [decorations] = useState(() => generateDecorations());
   // 添加示例物品
   const [sampleItems] = useState(() => [
     {
       id: 'sword-01',
       name: '武器-剑',
-      position: { x: width * 0.25, y: height * 0.25 },
+      position: { x: width/4 * 0.25, y: height/4 * 0.25 },
       type: 'weapon',
       imagePath: weapon
     },
     {
       id: 'apple-01',
       name: '食物-苹果',
-      position: { x: width * 0.75, y: height * 0.25 },
+      position: { x: width/4 * 0.75, y: height/4 * 0.25 },
       type: 'food',
       imagePath: food
     },
     {
       id: 'shield-01',
       name: '资源-盾牌',
-      position: { x: width * 0.25, y: height * 0.75 },
+      position: { x: width/4 * 0.25, y: height/4 * 0.75 },
       type: 'shield',
       imagePath: shield
     },
     {
       id: 'chest-01',
       name: '宝箱',
-      position: { x: width * 0.75, y: height * 0.75 },
+      position: { x: width/4 * 0.75, y: height/4 * 0.75 },
       type: 'treasure',
       imagePath: treasure
     },
   ]);
   
-  // 计算与容器匹配的缩放比例
-  const scaleFactor = useMemo(() => {
-    // 找到合适的缩放因子，使游戏世界与容器边缘相匹配
-    return Math.max(width, height) / 20;
-  }, [width, height]);
-  
   // 转换2D坐标到3D空间 - 根据容器尺寸动态调整
   const to3D = useRef((x: number, y: number): [number, number, number] => {
     return [
-      (x - width/2) / scaleFactor, 
+      (x - width/2), 
       GROUND_LEVEL + 1, 
-      (y - height/2) / scaleFactor
+      (y - height/2)
     ];
   }).current;
-
-  // 初始化玩家位置状态，但之后更新会控制频率
-  const initialPos = useMemo(() => to3D(playerPosition.x, playerPosition.y), [to3D, playerPosition.x, playerPosition.y]);
   
   // 计算游戏区域边界，确保与容器边缘对齐
   const bounds = useMemo(() => {
@@ -935,9 +701,7 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
       minZ: -height / (4 ), // 上边界
       maxZ: height / (4)   // 下边界
     };
-  }, [width, height, scaleFactor]);
-
-  // 新增：获取 Player 实例的 ref
+  }, [width, height]);
   
   return (
     <>
@@ -948,7 +712,7 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
       <primitive object={new AxesHelper(5)} position={[0, 0.02, 0]} />
 
       {/* 玩家精灵 */}
-      <Player playerPos={initialPos} bounds={bounds} />
+      <Player playerPos={[0, 0, 0]} bounds={bounds} />
       
       {/* 使用正交相机创建自上而下的鸟瞰视角，动态适应容器尺寸 */}
       <OrthographicCamera 
@@ -959,11 +723,14 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
         near={0.1}
         far={1000}
       />
-      {/* <CameraController target={currentPos.current.toArray()} /> */}
       
       {/* 游戏地面 - 尺寸与边界匹配 */}
       <Ground bounds={bounds} />
       
+      <primitive object={bamboo} position={[10, 0, 10]} scale={0.08} rotation={[0, Math.PI/2, 0]}/>
+      <primitive object={bush} position={[-10, 0, -10]} scale={0.1} rotation={[0, 0, 0]}/>
+      <primitive object={hemp} position={[10, 0, -10]} scale={0.1} rotation={[0, Math.PI/2, 0]}/>
+      <primitive object={stonearray[0]} position={[10, 0, 10]} scale={0.01} rotation={[0, Math.PI/2, 0]}/>
       {/* 世界装饰 - 根据边界生成 */}
       {decorations.map((decoration) => {
         // 将装饰物限制在边界内
@@ -974,6 +741,8 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
             key={decoration.id}
             position={[x, decoration.position[1], z]}
             type={decoration.type}
+            tree={(decoration.type === 'tree') ? tree : (decoration.type === 'rock') ? stonearray[Math.floor(Math.random() * stonearray.length)] : flower}
+            rotationY={decoration.rotationY}
           />
         );
       })}
