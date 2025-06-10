@@ -330,7 +330,7 @@ const LoadingScreen = ({onStartGame, onStartImmediately}: {
 
 // 资源预加载组件
 const AssetPreloader = ({ onLoaded }: { onLoaded: () => void }) => {
-  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [, setLoadingProgress] = useState(0);
   const totalAssets = useMemo(() => 
     Object.values(PRELOAD_ASSETS).reduce(
       (acc, val) => acc + Object.keys(val).length, 
@@ -462,7 +462,7 @@ const AssetPreloader = ({ onLoaded }: { onLoaded: () => void }) => {
   return null;
 };
 
-const Player = ({ playerPosRef, bounds, isCave }: { 
+const Player = ({ playerPosRef, bounds }: { 
   playerPosRef: React.RefObject<THREE.Vector3>; 
   bounds: {minX: number; maxX: number; minZ: number; maxZ: number} 
   isCave: boolean;
@@ -1020,7 +1020,7 @@ const FloatingItem = ({
   }, [isPlayerNearby, isPickedUp, isInInventory, addToInventory, itemId, itemData.name, showItemPickupMessage]);
   
   // 动画系统
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (isPickedUp || !groupRef.current) return;
     
     const time = state.clock.getElapsedTime();
@@ -1428,7 +1428,6 @@ const Cave = ({
     // Cave dimensions
     const width = bounds.maxX - bounds.minX;
     const depth = bounds.maxZ - bounds.minZ;
-    const height = 10 * caveSize;
     
     // Textures
     const caveTexture = useTexture(ground_stone);
@@ -1612,7 +1611,7 @@ const Cave = ({
 };
 
 // Main game scene
-const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, height }) => {
+const GameScene: React.FC<Game25DProps> = ({ worldItems, width, height }) => {
   const positionRef = useRef<THREE.Vector3>(React.useContext(GameContext).playerPosition);
   const { caveData:CAVES_DATA } = React.useContext(GameContext);
   const [activeCaveId, setActiveCaveId] = useState<string>("surface");
@@ -1755,7 +1754,7 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
     const { camera } = useThree();
     const currentZoom = useRef(20);
 
-    useFrame((delta) => {
+    useFrame(() => {
       if (!positionRef.current) return;
       
       // 计算目标zoom值
@@ -1922,7 +1921,7 @@ const Game25D: React.FC<Game25DProps> = (props) => {
   // 玩家库存和状态 - 使用useRef确保状态持久化
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const inventoryRef = useRef<InventoryItem[]>(inventory);
-  const [playerPosition, setPlayerPosition] = useState<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
+  const [playerPosition,] = useState<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
   // List of caves for the game world
   const CAVES_DATA: CaveData[] = [
     {

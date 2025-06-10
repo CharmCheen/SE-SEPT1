@@ -12,7 +12,7 @@ const GamePage: React.FC = () => {
   const { room, move, exits, roomItems } = useZuulGame();
   const Posref = useRef({ x: window.innerWidth / 2 - PLAYER_SIZE / 2, y: window.innerHeight / 2 - PLAYER_SIZE / 2 });
   const containerRef = useRef<HTMLDivElement>(null);
-  const [itemPositions, setItemPositions] = useState<{ [name: string]: { x: number, y: number } }>({});
+  const [itemPositions, ] = useState<{ [name: string]: { x: number, y: number } }>({});
   const [showItem, setShowItem] = useState<{ name: string, description: string } | null>(null);
   
   // ESC菜单相关状态
