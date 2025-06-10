@@ -1,13 +1,14 @@
-name: Java CI with Maven
+name: Java CI & Build
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, feature/FX-charmcheen ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, develop, feature/FX-charmcheen ]
 
 jobs:
   test:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
 
     steps:
@@ -37,3 +38,50 @@ jobs:
         path: target/surefire-reports/*.xml
         reporter: java-junit
         fail-on-error: true
+
+  build:
+    if: github.ref == 'refs/heads/feature/FX-charmcheen'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        
+    - name: Cache Maven packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          ${{ runner.os }}-m2-
+          
+    - name: Build with Maven
+      run: mvn clean compile
+      
+    - name: Run tests
+      run: mvn test
+      
+    - name: Package application
+      run: mvn package
+        
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-artifacts-${{ github.sha }}
+        path: |
+          target/*.jar
+        retention-days: 30
+        
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results-${{ github.sha }}
+        path: target/surefire-reports/
+        retention-days: 30
