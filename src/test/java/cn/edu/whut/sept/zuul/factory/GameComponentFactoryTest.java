@@ -61,9 +61,7 @@ class GameComponentFactoryTest {
         UnsupportedOperationException exception = assertThrows(
             UnsupportedOperationException.class,
             () -> GameComponentFactory.createView(ViewType.JAVAFX)
-        );
-        
-        assertTrue(exception.getMessage().contains("JavaFX"));
+        );        assertTrue(exception.getMessage().contains("JavaFX"));
         assertTrue(exception.getMessage().contains("开发中"));
     }
     

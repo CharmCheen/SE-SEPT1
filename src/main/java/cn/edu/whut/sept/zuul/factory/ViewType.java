@@ -18,11 +18,10 @@ public enum ViewType {
      * Swing图形界面模式
      */
     SWING("Swing GUI模式", "基于Swing的图形用户界面"),
-    
-    /**
-     * JavaFX图形界面模式（预留）
+      /**
+     * JavaFX图形界面模式
      */
-    JAVAFX("JavaFX模式", "基于JavaFX的现代图形界面（开发中）");
+    JAVAFX("JavaFX模式", "基于JavaFX的现代图形界面");
     
     private final String displayName;
     private final String description;

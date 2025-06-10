@@ -1,0 +1,152 @@
+/* JavaFX游戏界面样式表 */
+
+/* 全局样式 */
+.root {
+    -fx-font-family: "System", "Arial", "Microsoft YaHei", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: #f5f5f5;
+}
+
+/* 房间标题样式 */
+.room-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+}
+
+/* 消息区域样式 */
+.message-area {
+    -fx-font-family: "Consolas", "Monaco", "Microsoft YaHei", monospace;
+    -fx-font-size: 12px;
+    -fx-background-color: #2c3e50;
+    -fx-text-fill: #ecf0f1;
+    -fx-control-inner-background: #2c3e50;
+}
+
+/* 房间描述区域样式 */
+.room-description {
+    -fx-background-color: #ecf0f1;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+/* 列表视图样式 */
+.list-view {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+
+.list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 5px;
+}
+
+.list-view .list-cell:odd {
+    -fx-background-color: #f8f9fa;
+}
+
+.list-view .list-cell:selected {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+}
+
+/* 按钮样式 */
+.button {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 16px;
+    -fx-font-weight: bold;
+}
+
+.button:hover {
+    -fx-background-color: #2980b9;
+}
+
+.button:pressed {
+    -fx-background-color: #21618c;
+}
+
+/* 特殊按钮样式 */
+.help-button {
+    -fx-background-color: #f39c12;
+}
+
+.help-button:hover {
+    -fx-background-color: #e67e22;
+}
+
+.quit-button {
+    -fx-background-color: #e74c3c;
+}
+
+.quit-button:hover {
+    -fx-background-color: #c0392b;
+}
+
+/* 命令输入框样式 */
+.command-field {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #3498db;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px;
+    -fx-font-size: 14px;
+}
+
+.command-field:focused {
+    -fx-border-color: #2980b9;
+    -fx-effect: dropshadow(gaussian, #3498db, 5, 0.5, 0, 0);
+}
+
+/* 进度条样式 */
+.progress-bar {
+    -fx-background-color: #ecf0f1;
+    -fx-background-radius: 10px;
+}
+
+.progress-bar .bar {
+    -fx-background-color: #27ae60;
+    -fx-background-radius: 10px;
+}
+
+/* 负重警告颜色 */
+.weight-warning .progress-bar .bar {
+    -fx-background-color: #f39c12;
+}
+
+.weight-danger .progress-bar .bar {
+    -fx-background-color: #e74c3c;
+}
+
+/* 面板样式 */
+.info-panel {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 10px;
+}
+
+/* 标签样式 */
+.section-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 14px;
+}
+
+/* 工具提示样式 */
+.tooltip {
+    -fx-background-color: #2c3e50;
+    -fx-text-fill: #ecf0f1;
+    -fx-background-radius: 5px;
+    -fx-font-size: 12px;
+}

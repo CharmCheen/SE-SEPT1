@@ -1,0 +1,781 @@
+/* 增强型布局CSS - 优化后的界面布局样式 */
+
+/* 全局布局优化 */
+.root {
+    /* 确保占满整个窗口 */
+    -fx-background-color: linear-gradient(to bottom, #87CEEB 0%, #98FB98 50%, #FFE4E1 100%);
+    -fx-min-width: 1200px;
+    -fx-min-height: 800px;
+    -fx-pref-width: 1400px;
+    -fx-pref-height: 900px;
+}
+
+/* 游戏主容器 - 基于新的窗口尺寸优化 */
+.game-main {
+    -fx-spacing: 10px;
+    -fx-padding: 10px;
+    -fx-alignment: center;
+}
+
+/* 左侧面板（背包+小地图）优化 */
+.left-panel {
+    -fx-pref-width: 320px; 
+    -fx-max-width: 350px;
+    -fx-spacing: 15px;
+    -fx-padding: 10px;
+}
+
+/* 背包列表优化 - 增加高度，更符合游戏直觉 */
+.inventory-panel {
+    -fx-pref-width: 300px;
+    -fx-pref-height: 380px; /* 从320px增加到380px */
+    -fx-max-height: 420px; /* 从350px增加到420px */
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-padding: 10px;
+}
+
+/* 背包标题样式 */
+.inventory-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E4BC6;
+    -fx-padding: 0 0 8px 0;
+    -fx-background-color: rgba(230, 240, 255, 0.6);
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: #9370DB;
+    -fx-border-width: 0 0 2px 0;
+    -fx-alignment: center;
+}
+
+/* 物品列表样式增强 */
+.item-list {
+    -fx-background-color: rgba(248, 248, 255, 0.98);
+    -fx-border-color: #9370DB;
+    -fx-border-width: 2px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-pref-height: 340px; /* 从300px增加到340px */
+    -fx-min-height: 250px; /* 从200px增加到250px */
+}
+
+/* 物品列表单元格优化 */
+.item-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 10px 15px;
+    -fx-font-size: 14px;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: transparent transparent #E6E6FA transparent;
+}
+
+/* 物品列表单元格选中状态 */
+.item-list .list-cell:selected {
+    -fx-background-color: linear-gradient(to right, #9370DB 0%, #BA55D3 100%);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* 背包物品计数器 */
+.inventory-counter {
+    -fx-font-size: 12px;
+    -fx-text-fill: #555555;
+    -fx-padding: 5px;
+    -fx-alignment: center-right;
+}
+
+/* 小地图区域优化 */
+.mini-map {
+    -fx-pref-width: 300px;
+    -fx-pref-height: 250px;
+    -fx-max-height: 280px;
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 3px;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-padding: 10px;
+}
+
+/* 小地图滚动区域 */
+.map-scroll-pane {
+    -fx-pref-height: 200px;
+    -fx-max-height: 220px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+/* 小地图玩家位置标记 */
+.player-marker {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 100%, #FF0000, #AA0000);
+    -fx-background-radius: 10px;
+    -fx-border-color: #FFFFFF;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 5, 0, 0, 2);
+}
+
+/* 小地图房间样式 */
+.map-room {
+    -fx-background-color: rgba(200, 230, 255, 0.9);
+    -fx-background-radius: 8px;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-min-width: 60px;
+    -fx-min-height: 60px;
+    -fx-padding: 5px;
+    -fx-alignment: center;
+}
+
+/* 小地图当前房间样式 */
+.map-current-room {
+    -fx-background-color: rgba(255, 255, 180, 0.9);
+    -fx-background-radius: 8px;
+    -fx-border-color: #FFD700;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
+    -fx-effect: innershadow(gaussian, rgba(255, 215, 0, 0.6), 5, 0, 0, 0);
+}
+
+/* 小地图路径样式 */
+.map-path {
+    -fx-stroke: #4169E1;
+    -fx-stroke-width: 2px;
+    -fx-stroke-dash-array: 2 4;
+    -fx-opacity: 0.8;
+}
+
+/* 右侧控制面板优化 */
+.control-panel {
+    -fx-pref-width: 240px;
+    -fx-max-width: 260px;
+    -fx-spacing: 15px;
+    -fx-padding: 15px;
+}
+
+/* 方向按钮布局 */
+.direction-buttons {
+    -fx-spacing: 8px;
+    -fx-alignment: center;
+    -fx-padding: 10px;
+}
+
+/* 动作按钮布局 */
+.action-buttons {
+    -fx-spacing: 10px;
+    -fx-alignment: center;
+    -fx-padding: 10px;
+}
+
+/* 中央房间显示区域优化 */
+.room-display {
+    -fx-pref-height: 320px; /* 从350px减小到320px */
+    -fx-padding: 12px;  /* 从15px减小到12px以减少内边距 */
+    -fx-background-color: rgba(240, 248, 255, 0.98);
+    -fx-border-color: #4169E1;
+    -fx-border-width: 4px;
+    -fx-border-radius: 20px;
+    -fx-background-radius: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(65, 105, 225, 0.4), 10, 0, 0, 4);
+}
+
+/* 房间背景区域 - 减小高度留更多空间给物品栏 */
+.room-background {
+    -fx-pref-height: 220px;  /* 从250px进一步减小到220px */
+    -fx-min-height: 200px;   /* 从220px减小到200px */
+    -fx-background-color: rgba(230, 230, 250, 0.6);
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-border-color: #4169E1;
+    -fx-border-width: 2px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0, 0, 2);
+}
+
+/* 房间描述文本区域 */
+.room-description {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #9370DB;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-pref-height: 60px;   /* 从80px减小到60px */
+    -fx-max-height: 80px;    /* 从100px减小到80px */
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+    -fx-padding: 10px;
+}
+
+/* 房间物品列表区域 - 需要观察后才显示物品 */
+.room-items {
+    -fx-pref-height: 110px;  /* 从120px减小到110px */
+    -fx-min-height: 95px;   /* 从100px减小到95px */
+    -fx-max-height: 140px;   /* 从150px减小到140px */
+    -fx-padding: 5px;
+    -fx-background-color: rgba(255, 255, 255, 0.8);
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-color: #9370DB;
+    -fx-border-width: 1px;
+}
+
+/* 未观察状态的房间物品列表 */
+.room-items-hidden {
+    -fx-opacity: 0.6;
+    -fx-background-color: rgba(220, 220, 220, 0.7);
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.2), 8, 0, 0, 3);
+}
+
+/* 观察过程中的动画效果元素 */
+.observed-transition {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 100%, rgba(255, 255, 100, 0.4), rgba(255, 220, 0, 0.1));
+    -fx-background-radius: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 215, 0, 0.7), 20, 0, 0, 0);
+}
+
+/* 观察后显示的房间物品 */
+.room-items-revealed {
+    -fx-opacity: 1.0;
+    -fx-background-color: rgba(248, 255, 240, 0.9);
+    -fx-effect: dropshadow(gaussian, rgba(100, 180, 100, 0.4), 5, 0, 0, 1);
+    -fx-border-color: #7CCD7C;
+}
+
+/* 提示文本 */
+.hint-text {
+    -fx-text-fill: #888888;
+    -fx-font-style: italic;
+    -fx-font-size: 12px;
+}
+
+/* 底部消息区域优化 */
+.message-display {
+    -fx-pref-height: 120px;
+    -fx-max-height: 150px;
+    -fx-min-height: 100px;
+    -fx-background-color: rgba(0, 0, 0, 0.85);
+    -fx-text-fill: #00FF00;
+    -fx-font-family: "Consolas", "Monaco", "Microsoft YaHei", monospace;
+    -fx-font-size: 13px;
+    -fx-border-color: #32CD32;
+    -fx-border-width: 2px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 10px;
+}
+
+/* 实体物品按钮样式 */
+.item-entity-button {
+    -fx-background-color: rgba(255, 255, 255, 0.7);
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: #8A2BE2;
+    -fx-border-width: 2px;
+    -fx-min-width: 52px;
+    -fx-min-height: 52px;
+    -fx-max-width: 52px;
+    -fx-max-height: 52px;
+    -fx-padding: 5px;
+    -fx-text-fill: #553288;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+/* 未知物品样式（问号） */
+.item-unknown {
+    -fx-background-color: linear-gradient(to bottom, #E6E6FA 0%, #D8BFD8 100%);
+    -fx-text-fill: #6A5ACD;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-content: "?";
+    -fx-alignment: center;
+}
+
+/* 物品类型特定样式 */
+.item-weapon {
+    -fx-background-color: linear-gradient(to bottom, #FFE4B5 0%, #FFA07A 100%);
+    -fx-border-color: #CD5C5C;
+    -fx-shape: "M24,4L24,4c0.6,0,1,0.4,1,1v7c0,0.6-0.4,1-1,1h0c-0.6,0-1-0.4-1-1V5C23,4.4,23.4,4,24,4z M17,17v-2h14v2H17z M26,9v13h-5V9H26z M31,2v1h-1v5h1v1h-1.5c-0.8,0-1.5-0.7-1.5-1.5v-4C28,2.7,28.7,2,29.5,2H31z";
+}
+
+.item-potion {
+    -fx-background-color: linear-gradient(to bottom, #E0FFFF 0%, #87CEFA 100%);
+    -fx-border-color: #4682B4;
+    -fx-shape: "M20,6h10v4c0,0,0,6-5,13c-5-7-5-13-5-13V6z M22,8v2c0,0,0,5,3,10c3-5,3-10,3-10V8H22z";
+}
+
+.item-key {
+    -fx-background-color: linear-gradient(to bottom, #FFD700 0%, #DAA520 100%);
+    -fx-border-color: #8B4513;
+    -fx-shape: "M9,15c-3.3,0-6-2.7-6-6s2.7-6,6-6s6,2.7,6,6S12.3,15,9,15z M9,5c-2.2,0-4,1.8-4,4s1.8,4,4,4s4-1.8,4-4S11.2,5,9,5z M20,21c0,0-7-4-7-4v-3l7-4h7v3h3v5h-3v3H20z M14,15.6l5,2.8h5v-1h3v-3h-3v-1h-6l-4,2.3V15.6z";
+}
+
+.item-book {
+    -fx-background-color: linear-gradient(to bottom, #F5F5DC 0%, #D2B48C 100%);
+    -fx-border-color: #8B4513;
+    -fx-shape: "M7,3h21v26H7c-1.7,0-3-1.3-3-3V6C4,4.3,5.3,3,7,3z M7,5C6.4,5,6,5.4,6,6v20c0,0.6,0.4,1,1,1h20V5H7z M11,10h12v2H11V10z M11,15h12v2H11V15z M11,20h8v2h-8V20z";
+}
+
+.item-treasure {
+    -fx-background-color: linear-gradient(to bottom, #FFD700 0%, #FF8C00 100%);
+    -fx-border-color: #B8860B;
+    -fx-shape: "M16,12l-2-4h-3l-2,4l-5,2l5,2l2,4h3l2-4l5-2L16,12z M12,16c-1.1,0-2-0.9-2-2s0.9-2,2-2s2,0.9,2,2S13.1,16,12,16z";
+}
+
+.item-food {
+    -fx-background-color: linear-gradient(to bottom, #F0E68C 0%, #DEB887 100%);
+    -fx-border-color: #8B4513;
+    -fx-shape: "M12,2C6.5,2,2,6.5,2,12s4.5,10,10,10s10-4.5,10-10S17.5,2,12,2z M12,20c-4.4,0-8-3.6-8-8s3.6-8,8-8s8,3.6,8,8S16.4,20,12,20z M15,11h-2V9c0-0.6-0.4-1-1-1s-1,0.4-1,1v2H9c-0.6,0-1,0.4-1,1s0.4,1,1,1h2v2c0,0.6,0.4,1,1,1s1-0.4,1-1v-2h2c0.6,0,1-0.4,1-1S15.6,11,15,11z";
+}
+
+.item-map {
+    -fx-background-color: linear-gradient(to bottom, #FFF8DC 0%, #F5DEB3 100%);
+    -fx-border-color: #8B4513;
+    -fx-shape: "M16,4l8,4v16l-8-4l-8,4V8L16,4z M15,6.7L9,9.5v11.1l6-3v-11L15,6.7z M17,6.8V17c0,0,6,3,6,3V9L17,6.8z";
+}
+
+.item-misc {
+    -fx-background-color: linear-gradient(to bottom, #F5F5F5 0%, #D3D3D3 100%);
+    -fx-border-color: #696969;
+    -fx-shape: "M16,7l-8,5v11l8,5l8-5V12L16,7z M14,10.7l-4,2.5V19l4,2.5V10.7z M18,21.5l4-2.5v-5.8l-4-2.5V21.5z M16,9.7l4.4,2.8L16,15.3l-4.4-2.8L16,9.7z";
+}
+
+/* 物品弹窗样式 */
+.item-popup {
+    -fx-background-color: rgba(255, 255, 255, 0.98);
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-border-color: #FFD700;
+    -fx-border-width: 3px;
+    -fx-padding: 15px;
+    -fx-spacing: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0, 0, 5);
+}
+
+/* 弹窗标题 */
+.popup-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #4169E1;
+    -fx-padding: 0 0 10px 0;
+    -fx-border-width: 0 0 2px 0;
+    -fx-border-color: transparent transparent #FFD700 transparent;
+    -fx-alignment: center;
+}
+
+/* 弹窗内容 */
+.popup-content {
+    -fx-font-size: 14px;
+    -fx-text-fill: #333333;
+    -fx-wrap-text: true;
+    -fx-padding: 10px 0;
+}
+
+/* 弹窗按钮容器 */
+.popup-buttons {
+    -fx-alignment: center;
+    -fx-spacing: 15px;
+    -fx-padding: 10px 0 0 0;
+}
+
+/* 拾取按钮 */
+.pickup-button {
+    -fx-background-color: linear-gradient(to bottom, #4CAF50 0%, #388E3C 100%);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+/* 关闭按钮 */
+.cancel-button {
+    -fx-background-color: linear-gradient(to bottom, #9E9E9E 0%, #757575 100%);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+/* 弹窗覆盖层 */
+.popup-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* 物品流布局面板 */
+.room-items-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 10px;
+    -fx-alignment: center;
+}
+
+/* 增加容量图标样式 */
+.capacity-increase-icon {
+    -fx-text-fill: #00AA00;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+/* 容量增加指示器样式 */
+.capacity-increase-indicator {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #32CD32;
+    -fx-effect: dropshadow(gaussian, rgba(50, 205, 50, 0.7), 8, 0, 0, 0);
+    -fx-padding: 5px;
+    -fx-background-color: rgba(255, 255, 255, 0.8);
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-border-color: #32CD32;
+    -fx-border-width: 2px;
+}
+
+/* 小地图增强样式 */
+.direction-arrow {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 2, 0, 0, 0);
+    -fx-padding: 2px;
+}
+
+.direction-indicator {
+    -fx-opacity: 0.8;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-border-color: rgba(65, 105, 225, 0.5);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 3, 0, 0, 1);
+}
+
+.current-position-indicator {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 100%, #FF5555, #CC0000);
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-border-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 5, 0, 0, 0);
+}
+
+/* 响应式设计增强 */
+/* 小屏幕适配 - 1200px以下 */
+@media (max-width: 1200px) {
+    .game-main {
+        -fx-spacing: 5px;
+    }
+    
+    .left-panel {
+        -fx-pref-width: 280px;
+        -fx-max-width: 300px;
+    }
+    
+    .control-panel {
+        -fx-pref-width: 220px;
+        -fx-max-width: 240px;
+    }
+    
+    .inventory-panel {
+        -fx-pref-width: 260px;
+        -fx-pref-height: 280px;
+        -fx-max-height: 300px;
+    }
+    
+    .mini-map {
+        -fx-pref-width: 260px;
+        -fx-pref-height: 220px;
+        -fx-max-height: 250px;
+    }
+
+    .item-list {
+        -fx-pref-height: 250px;
+        -fx-min-height: 150px;
+    }
+    
+    .room-background {
+        -fx-pref-height: 300px;
+        -fx-min-height: 280px;
+    }
+    
+    .room-description {
+        -fx-pref-height: 70px;
+        -fx-max-height: 90px;
+    }
+    
+    .room-display {
+        -fx-pref-height: 320px;
+    }
+    
+    .room-items {
+        -fx-pref-height: 85px;
+        -fx-max-height: 100px;
+    }
+    
+    .message-display {
+        -fx-pref-height: 100px;
+        -fx-max-height: 120px;
+        -fx-font-size: 12px;
+    }
+    
+    .direction-button {
+        -fx-pref-width: 50px;
+        -fx-pref-height: 50px;
+        -fx-font-size: 16px;
+    }
+    
+    .game-button {
+        -fx-min-width: 100px;
+        -fx-font-size: 13px;
+        -fx-padding: 10px 18px;
+    }
+}
+
+/* 标准屏幕 - 1200px到1400px */
+@media (min-width: 1200px) and (max-width: 1400px) {
+    .left-panel {
+        -fx-pref-width: 320px;
+        -fx-max-width: 350px;
+    }
+    
+    .control-panel {
+        -fx-pref-width: 240px;
+        -fx-max-width: 260px;
+    }
+    
+    .inventory-panel {
+        -fx-pref-width: 300px;
+        -fx-pref-height: 320px;
+    }
+    
+    .mini-map {
+        -fx-pref-width: 300px;
+        -fx-pref-height: 250px;
+    }
+    
+    .room-background {
+        -fx-pref-height: 350px;
+    }
+    
+    .message-display {
+        -fx-pref-height: 120px;
+        -fx-max-height: 150px;
+    }
+    
+    .direction-button {
+        -fx-pref-width: 60px;
+        -fx-pref-height: 60px;
+    }
+}
+
+/* 大屏幕优化 - 1400px以上 */
+@media (min-width: 1400px) {
+    .left-panel {
+        -fx-pref-width: 350px;
+        -fx-max-width: 380px;
+    }
+    
+    .control-panel {
+        -fx-pref-width: 260px;
+        -fx-max-width: 280px;
+    }
+    
+    .inventory-panel {
+        -fx-pref-width: 330px;
+        -fx-pref-height: 350px;
+        -fx-max-height: 380px;
+    }
+    
+    .mini-map {
+        -fx-pref-width: 330px;
+        -fx-pref-height: 280px;
+        -fx-max-height: 300px;
+    }
+    
+    .item-list {
+        -fx-pref-height: 330px;
+        -fx-min-height: 250px;
+    }
+    
+    .room-background {
+        -fx-pref-height: 400px;
+        -fx-min-height: 380px;
+    }
+    
+    .room-description {
+        -fx-pref-height: 100px;
+        -fx-max-height: 120px;
+        -fx-font-size: 15px;
+    }
+    
+    .room-display {
+        -fx-pref-height: 380px;
+    }
+    
+    .room-items {
+        -fx-pref-height: 110px;
+        -fx-max-height: 130px;
+    }
+    
+    .message-display {
+        -fx-pref-height: 150px;
+        -fx-max-height: 180px;
+        -fx-font-size: 14px;
+    }
+    
+    .direction-button {
+        -fx-pref-width: 70px;
+        -fx-pref-height: 70px;
+        -fx-font-size: 20px;
+    }
+    
+    .game-button {
+        -fx-min-width: 140px;
+        -fx-font-size: 15px;
+        -fx-padding: 14px 28px;
+    }
+}
+
+/* 布局平衡优化 - 确保组件间的空间分配合理 */
+.balanced-hbox {
+    -fx-spacing: 15px;
+    -fx-fill-height: true;
+    -fx-alignment: center;
+}
+
+.balanced-vbox {
+    -fx-spacing: 15px;
+    -fx-fill-width: true;
+    -fx-alignment: center;
+}
+
+/* 滚动区域优化 */
+.custom-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.custom-scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.custom-scroll-pane > .scroll-bar {
+    -fx-background-color: rgba(200, 200, 200, 0.3);
+    -fx-background-radius: 10px;
+    -fx-padding: 3px;
+}
+
+.custom-scroll-pane > .scroll-bar > .thumb {
+    -fx-background-color: rgba(65, 105, 225, 0.6);
+    -fx-background-radius: 10px;
+}
+
+/* 物品详情显示区优化 */
+.item-details {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: #FFD700;
+    -fx-border-width: 2px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 15px;
+    -fx-spacing: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 215, 0, 0.6), 8, 0, 0, 3);
+}
+
+.item-name {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #4169E1;
+    -fx-padding: 0 0 5px 0;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: transparent transparent #E6E6FA transparent;
+}
+
+.item-description {
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+    -fx-text-fill: #333333;
+}
+
+.item-properties {
+    -fx-font-size: 13px;
+    -fx-text-fill: #666666;
+    -fx-font-style: italic;
+}
+
+/* 物品交互区优化 */
+.item-actions {
+    -fx-spacing: 8px;
+    -fx-alignment: center-right;
+    -fx-padding: 5px 0 0 0;
+}
+
+.item-button {
+    -fx-background-color: linear-gradient(to bottom, #4169E1 0%, #1E90FF 50%, #0000CD 100%);
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-padding: 6px 12px;
+    -fx-cursor: hand;
+}
+
+.item-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #6495ED 0%, #4169E1 50%, #1E90FF 100%);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+/* 观察功能相关样式 */
+.hint-text {
+    -fx-font-style: italic;
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+/* 未观察状态的按钮 */
+.look-button {
+    -fx-background-color: linear-gradient(to bottom, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+    -fx-text-fill: #8B4513;
+    -fx-font-weight: bold;
+}
+
+.look-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #FFFF00 0%, #FFD700 50%, #FFA500 100%);
+}
+
+/* 已观察状态转换动画 */
+.observed-transition {
+    -fx-background-color: rgba(255, 255, 220, 0.9);
+    -fx-effect: dropshadow(gaussian, rgba(255, 215, 0, 0.6), 10, 0, 0, 0);
+    -fx-opacity: 0;
+}
+
+/* 物品栏增强效果 */
+.inventory-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E4BC6;
+    -fx-padding: 5px 10px;
+    -fx-background-color: rgba(230, 240, 255, 0.6);
+    -fx-background-radius: 8px;
+    -fx-border-color: #9370DB;
+    -fx-border-width: 0 0 2px 0;
+}
+
+.inventory-counter {
+    -fx-font-size: 14px;
+    -fx-text-fill: #555555;
+    -fx-padding: 5px;
+    -fx-font-weight: bold;
+}
+
+.inventory-counter.warning {
+    -fx-text-fill: #CC0000;
+}

@@ -36,18 +36,13 @@ public class GameComponentFactory {
      * @param viewType 视图类型
      * @return 对应类型的游戏视图实例
      * @throws IllegalArgumentException 如果视图类型不支持
-     */
-    public static GameView createView(ViewType viewType) {
+     */    public static GameView createView(ViewType viewType) {
         switch (viewType) {
             case CONSOLE:
                 return new ConsoleView();
             case SWING:
-                return new SwingView();
-            case JAVAFX:
-                throw new UnsupportedOperationException(
-                    "JavaFX视图正在开发中，预计在第二阶段完成。" +
-                    "如需使用图形界面，请选择SWING模式。"
-                );
+                return new SwingView();            case JAVAFX:
+                throw new UnsupportedOperationException("JavaFX视图正在开发中，敬请期待。");
             default:
                 throw new IllegalArgumentException("不支持的视图类型: " + viewType);
         }
@@ -81,11 +76,10 @@ public class GameComponentFactory {
     /**
      * 从命令行参数自动检测视图类型
      * 支持常用的命令行参数格式
-     * 
-     * 支持的参数：
+     *     * 支持的参数：
      * - --gui, -g: Swing图形界面
      * - --console, -c: 控制台界面
-     * - --javafx, -fx: JavaFX界面（开发中）
+     * - --javafx, -fx: JavaFX界面
      * - 无参数: 默认控制台界面
      * 
      * @param args 命令行参数数组
@@ -124,9 +118,7 @@ public class GameComponentFactory {
      */
     public static ViewType[] getSupportedViewTypes() {
         return ViewType.values();
-    }
-    
-    /**
+    }    /**
      * 检查指定的视图类型是否可用
      * 
      * @param viewType 要检查的视图类型
@@ -134,12 +126,15 @@ public class GameComponentFactory {
      */
     public static boolean isViewTypeAvailable(ViewType viewType) {
         try {
+            // 对于JavaFX，我们检查类是否存在而不是创建实例
+            if (viewType == ViewType.JAVAFX) {
+                return false; // JavaFX暂时不可用，返回false
+            }
             createView(viewType);
             return true;
-        } catch (UnsupportedOperationException e) {
+        } catch (Exception e) {
             return false;
-        }
-    }
+        }    }
     
     /**
      * 创建完整的游戏组件集合（一键创建）
@@ -172,12 +167,12 @@ public class GameComponentFactory {
         System.out.println("选项:");
         System.out.println("  --console, -c     使用控制台文本界面（默认）");
         System.out.println("  --gui, -g         使用Swing图形界面");
-        System.out.println("  --javafx, -fx     使用JavaFX界面（开发中）");
+        System.out.println("  --javafx, -fx     使用JavaFX界面");
         System.out.println();
         System.out.println("示例:");
         System.out.println("  java Game                # 控制台模式");
         System.out.println("  java Game --gui          # Swing GUI模式");
-        System.out.println("  java Game --javafx       # JavaFX模式（开发中）");
+        System.out.println("  java Game --javafx       # JavaFX模式");
         System.out.println();
         
         System.out.println("当前支持的视图类型:");

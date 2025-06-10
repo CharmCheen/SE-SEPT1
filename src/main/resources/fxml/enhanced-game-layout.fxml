@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" 
+    fx:id="mainContainer" prefWidth="1400" prefHeight="900" 
+    minWidth="1200" minHeight="800" stylesheets="/css/modern-pokemon-style.css,/css/enhanced-layout.css">
+
+    <!-- 顶部标题区 -->
+    <top>
+        <HBox styleClass="game-header" alignment="CENTER">
+            <padding>
+                <Insets top="10" right="20" bottom="10" left="20" />
+            </padding>
+            <children>
+                <StackPane styleClass="player-avatar" prefWidth="80" prefHeight="80">
+                    <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
+                        <Image url="/images/characters/player.png" />
+                    </ImageView>
+                </StackPane>
+                
+                <VBox styleClass="player-info-box" HBox.hgrow="ALWAYS">
+                    <Label styleClass="player-name" text="玩家名称" />
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="负重:" />
+                        <ProgressBar fx:id="weightProgressBar" styleClass="weight-bar" progress="0.5" />
+                    </HBox>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="经验:" />
+                        <ProgressBar fx:id="expProgressBar" styleClass="exp-bar" progress="0.3" />
+                    </HBox>
+                </VBox>
+            </children>
+        </HBox>
+    </top>
+
+    <!-- 主游戏区域 -->
+    <center>
+        <HBox styleClass="game-main, balanced-hbox">
+            <!-- 左侧面板（背包+小地图） -->
+            <VBox styleClass="left-panel">
+                <!-- 背包面板 -->
+                <VBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label styleClass="inventory-title" text="背包物品" HBox.hgrow="ALWAYS" />
+                        <Label fx:id="inventoryCountLabel" styleClass="inventory-counter" text="0/20" />
+                    </HBox>
+                    <VBox styleClass="inventory-panel">
+                        <ListView fx:id="inventoryListView" styleClass="item-list" VBox.vgrow="ALWAYS" />
+                    </VBox>
+                </VBox>
+                
+                <!-- 小地图区域 -->
+                <VBox>
+                    <Label styleClass="section-header" text="小地图" />
+                    <VBox styleClass="mini-map">
+                        <ScrollPane styleClass="map-scroll-pane, custom-scroll-pane" fitToWidth="true" prefHeight="200" maxHeight="220">
+                            <StackPane fx:id="mapContainer" prefWidth="280" prefHeight="280">
+                                <!-- 地图示例 -->
+                                <GridPane fx:id="miniMapGrid" alignment="CENTER" hgap="5" vgap="5">
+                                    <!-- 可以动态生成小地图的房间 -->
+                                    <StackPane styleClass="map-room" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                        <Label text="北门" />
+                                    </StackPane>
+                                    <StackPane styleClass="map-room" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                                        <Label text="西门" />
+                                    </StackPane>
+                                    <StackPane styleClass="map-room, map-current-room" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                        <Label text="大厅" />
+                                        <Circle styleClass="player-marker" radius="5" />
+                                    </StackPane>
+                                    <StackPane styleClass="map-room" GridPane.rowIndex="1" GridPane.columnIndex="2">
+                                        <Label text="东门" />
+                                    </StackPane>
+                                    <StackPane styleClass="map-room" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                                        <Label text="南门" />
+                                    </StackPane>
+                                </GridPane>
+                            </StackPane>
+                        </ScrollPane>
+                    </VBox>
+                </VBox>
+            </VBox>
+            
+            <!-- 中央房间显示区域 -->
+            <VBox HBox.hgrow="ALWAYS" styleClass="room-display">
+                <Label fx:id="roomNameLabel" styleClass="room-title" text="当前房间名称" />
+                
+                <!-- 房间背景区域 -->
+                <StackPane styleClass="room-background" VBox.vgrow="ALWAYS">
+                    <ImageView fx:id="roomBackgroundImage" preserveRatio="true" />
+                </StackPane>
+                
+                <!-- 房间描述区域 -->
+                <TextArea fx:id="roomDescriptionArea" styleClass="room-description" 
+                          editable="false" wrapText="true" prefRowCount="3" />
+                  <!-- 房间物品区域 - 默认隐藏状态 -->
+                <VBox fx:id="roomItemsContainer" styleClass="room-items, room-items-hidden">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="房间物品:" />
+                        <Label fx:id="roomItemsHiddenLabel" text="(需要先观察房间)" styleClass="hint-text" visible="true" />
+                    </HBox>
+                    <!-- 物品实体按钮容器 -->
+                    <FlowPane fx:id="roomItemsFlowPane" hgap="10" vgap="10" prefHeight="100" styleClass="room-items-pane" />
+                    <!-- 保留原列表用于旧逻辑兼容，但隐藏显示 -->
+                    <ListView fx:id="roomItemsListView" prefHeight="0" visible="false" managed="false" />
+                </VBox>
+                
+                <!-- 底部消息区域 -->
+                <VBox VBox.vgrow="ALWAYS">
+                    <Label text="游戏消息:" />
+                    <TextArea fx:id="messageArea" styleClass="message-display"
+                              editable="false" wrapText="true" prefHeight="120" maxHeight="150" 
+                              VBox.vgrow="ALWAYS" />
+                </VBox>
+            </VBox>
+            
+            <!-- 右侧控制面板 -->
+            <VBox styleClass="control-panel">
+                <!-- 方向控制区 -->
+                <Label styleClass="section-header" text="移动方向" />
+                <GridPane styleClass="direction-buttons" alignment="CENTER">
+                    <Button fx:id="northButton" text="北" styleClass="direction-button"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                    <Button fx:id="westButton" text="西" styleClass="direction-button"
+                           GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                    <Button fx:id="eastButton" text="东" styleClass="direction-button"
+                           GridPane.rowIndex="1" GridPane.columnIndex="2" />
+                    <Button fx:id="southButton" text="南" styleClass="direction-button"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                </GridPane>
+                
+                <!-- 游戏动作区 -->
+                <Label styleClass="section-header" text="游戏动作" />
+                <VBox styleClass="action-buttons">
+                    <Button fx:id="lookButton" text="观察房间" styleClass="game-button" maxWidth="Infinity" />
+                    <Button fx:id="takeButton" text="拾取物品" styleClass="game-button" maxWidth="Infinity" disable="true" />
+                    <Button fx:id="dropButton" text="丢弃物品" styleClass="game-button" maxWidth="Infinity" />
+                    <Button fx:id="useButton" text="使用物品" styleClass="game-button" maxWidth="Infinity" />
+                    <Button fx:id="helpButton" text="帮助" styleClass="game-button" maxWidth="Infinity" />
+                </VBox>
+                
+                <Region VBox.vgrow="ALWAYS" /> <!-- 弹性空间 -->
+                
+                <!-- 命令输入区 -->
+                <VBox spacing="10">
+                    <Label text="命令输入:" />
+                    <TextField fx:id="commandField" promptText="输入命令..." />
+                    <Button fx:id="sendButton" text="发送命令" styleClass="game-button" maxWidth="Infinity" />
+                </VBox>
+            </VBox>
+        </HBox>
+    </center>
+    
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" padding="5">
+            <Button fx:id="quitButton" text="退出游戏" />
+        </HBox>
+    </bottom>
+</BorderPane>
