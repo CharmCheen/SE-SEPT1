@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useMemo, useCallback, Suspense } from 'react';
+import React, { useRef, useEffect, useState, useMemo, useCallback, Suspense, useContext } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { 
@@ -19,104 +19,9 @@ import weapon from '@/ui/assets/items/W_Throw001.png';
 import food from '@/ui/assets/items/food.png';
 import shield from '@/ui/assets/items/shield.png';
 import treasure from '@/ui/assets/items/treasure.png';
-
-// 全局缓存 - 存储洞穴装饰物，确保每次进入同一洞穴时装饰物保持一致
-interface CaveDecorations {
-  stalagmites: React.ReactNode[];
-  mushrooms: React.ReactNode[];
-}
-const caveDecorationsCache = new Map<string, CaveDecorations>();
-
-interface Game25DProps {
-  width: number;
-  height: number;
-  playerPosition: { x: number, y: number };
-  worldItems: Array<{ id: string; name: string; position: { x: number, y: number }; type?: string; imagePath?: string }>;
-}
-
-interface CaveData {
-  id: string;
-  entrancePosition: [number, number, number]; // Surface entrance position
-  exitPosition: [number, number, number]; // Position inside cave where exit appears
-  size: number; // Cave size multiplier
-  caveItems?: Array<{ id: string; name: string; position: [number, number, number]; type?: string; imagePath?: string }>;
-}
-
-// 物品属性接口
-interface ItemAttributes {
-  id: string;
-  name: string;
-  description: string;
-  type: string;
-  effects: {
-    health?: number;      // 生命值影响
-    attack?: number;      // 攻击力影响
-    defense?: number;     // 防御力影响
-    speed?: number;       // 速度影响
-    special?: string;     // 特殊效果描述
-  };
-  rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-  stackable: boolean;     // 是否可堆叠
-  maxStack: number;       // 最大堆叠数量
-  imagePath: string;      // 图片路径
-  model?: string;         // 3D模型路径（可选）
-}
-
-// 玩家库存接口
-interface InventoryItem {
-  itemId: string;
-  quantity: number;
-}
-
-// 玩家状态接口
-interface PlayerStats {
-  health: number;
-  maxHealth: number;
-  attack: number;
-  defense: number;
-  speed: number;
-}
-
-// 游戏状态上下文接口
-interface GameContextType {
-  inventory: InventoryItem[];
-  playerStats: PlayerStats;
-  addToInventory: (itemId: string) => boolean;
-  removeFromInventory: (itemId: string, quantity?: number) => boolean;
-  showItemPickupMessage: (itemName: string) => void;
-}
-
-// List of caves for the game world
-const CAVES_DATA: CaveData[] = [
-  {
-    id: 'cave1',
-    entrancePosition: [15, 0, -15],
-    exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
-    size: 1.0,
-    caveItems: [
-      { id: 'cave1-mushroom1', name: 'Glowing Mushroom', position: [5, 0, 10], type: 'resource' },
-      { id: 'cave1-gem1', name: 'Gem', position: [-5, 0, 8], type: 'treasure' }
-    ]
-  },
-  {
-    id: 'cave2', 
-    entrancePosition: [-20, 0, 10],
-    exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
-    size: 0.8,
-    caveItems: [
-      { id: 'cave2-treasure', name: 'Hidden Treasure', position: [3, 0, 10], type: 'treasure' }
-    ]
-  },
-  {
-    id: 'cave3',
-    entrancePosition: [25, 0, 22],
-    exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
-    size: 1.2,
-    caveItems: [
-      { id: 'cave3-weapon', name: 'Ancient Weapon', position: [-2, 0, 10], type: 'weapon' }
-    ]
-  },
-];
+import BGMPlayer from './BGMPlayer';
+import BGM from "@/ui/assets/audio/BGM.mp3"
+import type { GameContextType, Game25DProps, CaveData, ItemAttributes, InventoryItem, PlayerStats, CaveDecorations }from './types/type';
 
 // 定义游戏中的物品属性
 const ITEMS_DATA: Record<string, ItemAttributes> = {
@@ -238,6 +143,9 @@ const ITEMS_DATA: Record<string, ItemAttributes> = {
 
 // 创建游戏上下文
 const GameContext = React.createContext<GameContextType>({
+  playerPosition: new THREE.Vector3(0, 0, 0),
+  caveData: [],
+  caveDecorations: new Map<string, CaveDecorations>(),
   inventory: [],
   playerStats: {
     health: 100,
@@ -275,7 +183,7 @@ const PRELOAD_ASSETS = {
     pikachu: 'src/ui/assets/models/pikachu/pikachu.gltf',
     tree: 'src/ui/assets/models/items/lowpoly_tree/lowpoly_tree.gltf',
     stone: 'src/ui/assets/models/items/stone/stone.gltf',
-    flower: 'src/ui/assets/models/items/flower/flower.gltf',
+    flower: 'src/ui/assets/models/items/flower/model_0.obj.gltf',
   },
   fbx: {
     bush: 'src/ui/assets/models/items/bush/bush.FBX',
@@ -896,57 +804,34 @@ const Decoration = ({ position, type, model, rotationY = 0 }: { position: [numbe
   const decorModel = model;
   
   // 根据类型选择不同的装饰物
-  let height = 0.5;
   let scale = 1 as number;
-  let color = '#3cb371'; // 默认绿色
   
   switch(type) {
     case 'tree':
-      height = 1.5;
-      scale = 2;
-      color = '#228b22';
+      scale = 8;
       break;
     case 'rock':
-      height = 0.6;
-      scale = 1;
-      color = '#a9a9a9';
+      scale = 3;
       break;
     case 'grass':
-      height = 0.4;
-      scale = 2;
-      color = '#32cd32';
+      scale = 1;
       break;
   }
   
   return (
     <group position={position}>
-      <Billboard follow={true} scale={scale}>
+
         {type === 'tree' && (
-          <primitive object={decorModel.clone()} scale={50} rotation={[0, rotationY, 0]}/>
+          <primitive object={decorModel.clone()} scale={70} rotation={[0, rotationY, 0]}/>
         )}
-        
+
         {type === 'rock' && (
           <primitive object={decorModel.clone()} scale={5} rotation={[0, rotationY, 0]}/>
         )}
         
         {type === 'grass' && (
-          <>
-            {/* 多个草叶 */}
-            <mesh position={[0, 0.2, 0]} rotation={[0, Math.PI/4, 0]}>
-              <boxGeometry args={[0.05, 0.4, 0.05]} />
-              <meshStandardMaterial color="#228b22" />
-            </mesh>
-            <mesh position={[0.1, 0.25, 0.1]} rotation={[0.1, Math.PI/6, 0.1]}>
-              <boxGeometry args={[0.05, 0.5, 0.05]} />
-              <meshStandardMaterial color="#32cd32" />
-            </mesh>
-            <mesh position={[-0.1, 0.2, -0.1]} rotation={[-0.1, -Math.PI/6, -0.1]}>
-              <boxGeometry args={[0.05, 0.4, 0.05]} />
-              <meshStandardMaterial color="#228b22" />
-            </mesh>
-          </>
+          <primitive object={decorModel.clone()} scale={0.5} rotation={[0, rotationY, 0]}/>
         )}
-      </Billboard>
       
       {/* 阴影 */}
       <mesh position={[0, 0.01, 0]} rotation={[-Math.PI/2, 0, 0]}>
@@ -1455,6 +1340,8 @@ const Cave = ({
     minZ: -50 * caveSize,
     maxZ: 50 * caveSize
   };
+
+  const { caveDecorations:caveDecorationsCache } = useContext(GameContext);
   
   // Reference to the player for cave features
   const playerRef = useRef<THREE.Vector3 | null>(null);
@@ -1726,7 +1613,8 @@ const Cave = ({
 
 // Main game scene
 const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, height }) => {
-  const positionRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
+  const positionRef = useRef<THREE.Vector3>(React.useContext(GameContext).playerPosition);
+  const { caveData:CAVES_DATA } = React.useContext(GameContext);
   const [activeCaveId, setActiveCaveId] = useState<string>("surface");
   const lastEntranceRef = useRef<[number, number, number]>([0, 0, 0]);
   
@@ -1954,7 +1842,7 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
             
             // Here's the key part - pass the right object based on decoration type
             const decorObject = decoration.type === 'tree' ? tree : 
-                                decoration.type === 'rock' ? stonearray[Math.floor(Math.random() * stonearray.length)] : 
+                                decoration.type === 'rock' ? stonearray[Math.floor(Math.random() * stonearray.length)].clone() : 
                                 flower;
                                
             return (
@@ -2034,7 +1922,39 @@ const Game25D: React.FC<Game25DProps> = (props) => {
   // 玩家库存和状态 - 使用useRef确保状态持久化
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const inventoryRef = useRef<InventoryItem[]>(inventory);
-  
+  const [playerPosition, setPlayerPosition] = useState<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
+  // List of caves for the game world
+  const CAVES_DATA: CaveData[] = [
+    {
+      id: 'cave1',
+      entrancePosition: [15, 0, -15],
+      exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
+      size: 1.0,
+      caveItems: [
+        { id: 'cave1-mushroom1', name: 'Glowing Mushroom', position: [5, 0, 10], type: 'resource' },
+        { id: 'cave1-gem1', name: 'Gem', position: [-5, 0, 8], type: 'treasure' }
+      ]
+    },
+    {
+      id: 'cave2', 
+      entrancePosition: [-20, 0, 10],
+      exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
+      size: 0.8,
+      caveItems: [
+        { id: 'cave2-treasure', name: 'Hidden Treasure', position: [3, 0, 10], type: 'treasure' }
+      ]
+    },
+    {
+      id: 'cave3',
+      entrancePosition: [25, 0, 22],
+      exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
+      size: 1.2,
+      caveItems: [
+        { id: 'cave3-weapon', name: 'Ancient Weapon', position: [-2, 0, 10], type: 'weapon' }
+      ]
+    },
+  ];
+  const caveDecorationsCache = new Map<string, CaveDecorations>();
   // 同步库存状态到ref
   useEffect(() => {
     inventoryRef.current = inventory;
@@ -2215,6 +2135,9 @@ const Game25D: React.FC<Game25DProps> = (props) => {
   
   // 提供游戏上下文值
   const gameContextValue = useMemo(() => ({
+    playerPosition,
+    caveData: CAVES_DATA,
+    caveDecorations: caveDecorationsCache,
     inventory,
     playerStats,
     addToInventory,
@@ -2257,6 +2180,8 @@ const Game25D: React.FC<Game25DProps> = (props) => {
           </Suspense>
         </Canvas>
       </GameContext.Provider>
+
+      <BGMPlayer src={BGM} loop={true} play={isGameStarted} />
       
       {/* 加载界面 - 添加淡出效果 */}
       {isLoading && (
@@ -2330,7 +2255,7 @@ const Game25D: React.FC<Game25DProps> = (props) => {
           top: '10px',
           right: '10px',
           padding: '10px',
-          background: 'rgba(0,0,0,0.7)',
+          background: 'rgba(0,0,0,0.6)',
           color: 'white',
           borderRadius: '5px',
           fontFamily: 'Arial, sans-serif',
