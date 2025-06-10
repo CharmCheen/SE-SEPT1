@@ -1,7 +1,15 @@
-import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useRef, useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrthographicCamera, Billboard, useTexture, useGLTF, useAnimations, useFBX } from '@react-three/drei';
+import { 
+  OrthographicCamera, 
+  Billboard, 
+  useTexture, 
+  useGLTF, 
+  useAnimations, 
+  useFBX, 
+  useProgress  
+} from '@react-three/drei';
 import { TGALoader } from 'three-stdlib';
 import { AxesHelper } from 'three';
 import ground_stone from '@/ui/assets/textures/ground_stone.png';
@@ -17,6 +25,47 @@ interface Game25DProps {
   playerPosition: { x: number, y: number };
   worldItems: Array<{ id: string; name: string; position: { x: number, y: number }; type?: string; imagePath?: string }>;
 }
+
+// Define cave data interface
+interface CaveData {
+  id: string;
+  entrancePosition: [number, number, number]; // Surface entrance position
+  exitPosition: [number, number, number]; // Position inside cave where exit appears
+  size: number; // Cave size multiplier
+  caveItems?: Array<{ id: string; name: string; position: [number, number, number]; type?: string; imagePath?: string }>;
+}
+
+// List of caves for the game world
+const CAVES_DATA: CaveData[] = [
+  {
+    id: 'cave1',
+    entrancePosition: [15, 0, -15],
+    exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
+    size: 1.0,
+    caveItems: [
+      { id: 'cave1-mushroom1', name: 'Glowing Mushroom', position: [5, 0, 10], type: 'resource' },
+      { id: 'cave1-gem1', name: 'Gem', position: [-5, 0, 8], type: 'treasure' }
+    ]
+  },
+  {
+    id: 'cave2', 
+    entrancePosition: [-20, 0, 10],
+    exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
+    size: 0.8,
+    caveItems: [
+      { id: 'cave2-treasure', name: 'Hidden Treasure', position: [3, 0, 10], type: 'treasure' }
+    ]
+  },
+  {
+    id: 'cave3',
+    entrancePosition: [25, 0, 22],
+    exitPosition: [0, 0, 5], // Adjusted z-position to better align with floor
+    size: 1.2,
+    caveItems: [
+      { id: 'cave3-weapon', name: 'Ancient Weapon', position: [-2, 0, 10], type: 'weapon' }
+    ]
+  },
+];
 
 // 游戏对象默认高度
 const GROUND_LEVEL = 0.01;
@@ -36,12 +85,296 @@ const Direction = {
 
 type DirectionType = typeof Direction[keyof typeof Direction];
 
-// 使用基本几何体而非纹理的玩家组件
-const Player = ({ playerPos, bounds }: { 
-  playerPos: [number, number, number]; 
-  bounds: {minX: number; maxX: number; minZ: number; maxZ: number} 
+// 预加载资源列表
+const PRELOAD_ASSETS = {
+  models: {
+    pikachu: 'src/ui/assets/models/pikachu/pikachu.gltf',
+    tree: 'src/ui/assets/models/items/lowpoly_tree/lowpoly_tree.gltf',
+    stone: 'src/ui/assets/models/items/stone/stone.gltf',
+    flower: 'src/ui/assets/models/items/flower/flower.gltf',
+  },
+  fbx: {
+    bush: 'src/ui/assets/models/items/bush/bush.FBX',
+    bamboo: 'src/ui/assets/models/items/bamboo/bamboo.FBX',
+    hemp: 'src/ui/assets/models/items/hemp/hemp.FBX',
+  },
+  textures: {
+    ground_stone: ground_stone,
+    ground_grass: ground_grass,
+    weapon: weapon,
+    food: food,
+    shield: shield, 
+    treasure: treasure,
+  },
+  tga: {
+    bamboo_diffuse: 'src/ui/assets/models/items/bamboo/diffuse.tga',
+    bush_diffuse: 'src/ui/assets/models/items/bush/diffuse.tga',
+    hemp_diffuse: 'src/ui/assets/models/items/hemp/diffuse.tga',
+  }
+};
+
+// 全局资源缓存
+type AssetCache = {
+  models: Record<string, THREE.Group>;
+  textures: Record<string, THREE.Texture>;
+  fbx: Record<string, THREE.Group>;
+  tga: Record<string, THREE.Texture>;
+  loaded: boolean;
+};
+
+// 创建全局缓存
+const assetCache: AssetCache = {
+  models: {},
+  textures: {},
+  fbx: {},
+  tga: {},
+  loaded: false
+};
+
+// 更新LoadingScreen组件以支持立即开始游戏选项
+const LoadingScreen = ({onStartGame, onStartImmediately}: {
+  onStartGame: () => void;
+  onStartImmediately: () => void;
 }) => {
-  const { camera } = useThree();
+  const { progress, item } = useProgress();
+  const [isReady, setIsReady] = useState(false);
+  const [currentItem, setCurrentItem] = useState('');
+  
+  useEffect(() => {
+    if (item) {
+      const modelName = item.split('/').pop() || '';
+      setCurrentItem(modelName);
+    }
+    
+    if (progress === 100) {
+      // 添加小延迟确保一切已完成渲染
+      const timer = setTimeout(() => {
+        setIsReady(true);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [progress, item]);
+  
+  return (
+    <div style={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      background: 'rgba(0, 0, 0, 0.9)',
+      color: 'white',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000,
+    }}>
+      <h1 style={{fontSize: '32px', marginBottom: '10px'}}>2.5D RPG Game</h1>
+      <div style={{fontSize: '24px', marginBottom: '20px'}}>加载游戏资源...</div>
+      <div style={{
+        width: '300px',
+        height: '20px',
+        background: '#333',
+        borderRadius: '10px',
+        overflow: 'hidden',
+        marginBottom: '10px'
+      }}>
+        <div style={{
+          width: `${progress}%`,
+          height: '100%',
+          background: 'linear-gradient(90deg, #4CAF50, #8BC34A)',
+          borderRadius: '10px',
+          transition: 'width 0.3s ease'
+        }} />
+      </div>
+      <div style={{fontSize: '18px', marginBottom: '30px'}}>{Math.round(progress)}% - {currentItem}</div>
+      
+      <div style={{
+        display: 'flex',
+        gap: '20px'
+      }}>
+        <button 
+          onClick={onStartImmediately}
+          style={{
+            padding: '12px 24px',
+            fontSize: '16px',
+            background: '#607D8B',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            transition: 'background 0.3s ease'
+          }}
+          onMouseOver={(e) => (e.currentTarget.style.background = '#546E7A')}
+          onMouseOut={(e) => (e.currentTarget.style.background = '#607D8B')}
+        >
+          立即开始 ({Math.round(progress)}%)
+        </button>
+        
+        {isReady && (
+          <button 
+            onClick={onStartGame}
+            style={{
+              padding: '12px 24px',
+              fontSize: '18px',
+              background: '#4CAF50',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              transition: 'background 0.3s ease'
+            }}
+            onMouseOver={(e) => (e.currentTarget.style.background = '#45a049')}
+            onMouseOut={(e) => (e.currentTarget.style.background = '#4CAF50')}
+          >
+            开始游戏 (已完全加载)
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// 资源预加载组件
+const AssetPreloader = ({ onLoaded }: { onLoaded: () => void }) => {
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const totalAssets = useMemo(() => 
+    Object.values(PRELOAD_ASSETS).reduce(
+      (acc, val) => acc + Object.keys(val).length, 
+      0
+    ), []
+  );
+  const loadedAssets = useRef(0);
+
+  // 更新加载进度
+  const updateProgress = useCallback(() => {
+    loadedAssets.current++;
+    const progress = Math.floor((loadedAssets.current / totalAssets) * 100);
+    setLoadingProgress(progress);
+    
+    // 所有资源加载完毕
+    if (loadedAssets.current === totalAssets) {
+      assetCache.loaded = true;
+      onLoaded();
+    }
+  }, [totalAssets, onLoaded]);
+
+  // 预加载所有资源
+  useEffect(() => {
+    // 如果已经加载过，直接返回
+    if (assetCache.loaded) {
+      onLoaded();
+      return;
+    }
+
+    // 预加载GLTF模型
+    Object.entries(PRELOAD_ASSETS.models).forEach(([key, path]) => {
+      useGLTF.preload(path);
+      try {
+        // 正确处理GLTF类型
+        const gltf = useGLTF(path);
+        assetCache.models[key] = gltf.scene.clone();
+        updateProgress();
+      } catch (error) {
+        console.error(`Error loading GLTF model ${key}:`, error);
+        updateProgress(); // 即使失败也计数，以免卡住加载进度
+      }
+    });
+    
+    // 预加载FBX模型
+    Object.entries(PRELOAD_ASSETS.fbx).forEach(([key, path]) => {
+      try {
+        const fbxLoader = new Promise<THREE.Group>((resolve) => {
+          const model = useFBX(path);
+          resolve(model);
+        });
+        
+        fbxLoader.then((fbx) => {
+          assetCache.fbx[key] = fbx.clone();
+          updateProgress();
+        }).catch((error) => {
+          console.error(`Error loading FBX model ${key}:`, error);
+          updateProgress();
+        });
+      } catch (error) {
+        console.error(`Error setting up FBX loader for ${key}:`, error);
+        updateProgress();
+      }
+    });
+    
+    // 预加载普通纹理
+    const textureLoader = new THREE.TextureLoader();
+    Object.entries(PRELOAD_ASSETS.textures).forEach(([key, path]) => {
+      textureLoader.load(
+        path, 
+        texture => {
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.wrapT = THREE.RepeatWrapping;
+          assetCache.textures[key] = texture;
+          updateProgress();
+        },
+        undefined, // onProgress 回调
+        error => {
+          console.error(`Error loading texture ${key}:`, error);
+          updateProgress();
+        }
+      );
+    });
+    
+    // 预加载TGA纹理
+    const tgaLoader = new TGALoader();
+    Object.entries(PRELOAD_ASSETS.tga).forEach(([key, path]) => {
+      tgaLoader.load(
+        path, 
+        texture => {
+          assetCache.tga[key] = texture;
+          updateProgress();
+        },
+        undefined, // onProgress 回调
+        error => {
+          console.error(`Error loading TGA texture ${key}:`, error);
+          updateProgress();
+        }
+      );
+    });
+  }, [updateProgress, onLoaded]);
+  
+  // 设置THREE.DefaultLoadingManager以反馈加载进度
+  useEffect(() => {
+    if (THREE.DefaultLoadingManager) {
+      const originalOnProgress = THREE.DefaultLoadingManager.onProgress;
+      const originalOnLoad = THREE.DefaultLoadingManager.onLoad;
+      
+      THREE.DefaultLoadingManager.onProgress = (url, loaded, total) => {
+        if (originalOnProgress) originalOnProgress(url, loaded, total);
+        // drei的useProgress会捕获这里的进度
+      };
+      
+      THREE.DefaultLoadingManager.onLoad = () => {
+        if (originalOnLoad) originalOnLoad();
+        // 确保报告加载完成
+        if (!assetCache.loaded && loadedAssets.current > 0) {
+          assetCache.loaded = true;
+          onLoaded();
+        }
+      };
+      
+      return () => {
+        THREE.DefaultLoadingManager.onProgress = originalOnProgress;
+        THREE.DefaultLoadingManager.onLoad = originalOnLoad;
+      };
+    }
+  }, [onLoaded]);
+  
+  return null;
+};
+
+const Player = ({ playerPosRef, bounds, isCave }: { 
+  playerPosRef: React.RefObject<THREE.Vector3>; 
+  bounds: {minX: number; maxX: number; minZ: number; maxZ: number} 
+  isCave: boolean;
+}) => {
   const { scene:pikachu, animations } = useGLTF('src/ui/assets/models/pikachu/pikachu.gltf');
   const actions = useAnimations(animations, pikachu);
   const [direction, setDirection] = useState<DirectionType>(Direction.DOWN);
@@ -49,10 +382,9 @@ const Player = ({ playerPos, bounds }: {
   const groupRef = useRef<THREE.Group>(null!);
   let rotation = 0;
   
-  // 目标位置和移动速度
-  const moveSpeed = useRef(0.1);  // 增加移动速度
-  const currentPos = useRef(new THREE.Vector3(...playerPos));
-
+  // 移动速度
+  const moveSpeed = useRef(0.1);
+  
   // 键盘状态
   const keysRef = useRef({
     w: false,
@@ -60,18 +392,6 @@ const Player = ({ playerPos, bounds }: {
     s: false,
     d: false
   });
-  
-  // 当外部位置改变时，更新玩家位置
-  useEffect(() => {
-    // 只在组件初始化或外部强制位置更新时同步
-    if (Math.abs(currentPos.current.x - playerPos[0]) > 1 || 
-        Math.abs(currentPos.current.z - playerPos[2]) > 1) {
-      currentPos.current.set(playerPos[0], playerPos[1], playerPos[2]);
-      if (groupRef.current) {
-        groupRef.current.position.set(playerPos[0], playerPos[1], playerPos[2]);
-      }
-    }
-  }, [playerPos]);
   
   // 更新移动方向和角色朝向
   const updateDirection = useCallback(() => {
@@ -147,6 +467,7 @@ const Player = ({ playerPos, bounds }: {
     if (isMoving) {
       actions.actions['Walking']?.play();
       actions.actions['Idle']?.stop();
+      
       // 根据当前方向更新目标位置
       const moveVector = new THREE.Vector3(0, 0, 0);
       
@@ -185,34 +506,33 @@ const Player = ({ playerPos, bounds }: {
           break;
       }
       
-      // 使用当前位置计算新位置
-      currentPos.current.add(moveVector);
+      // 直接更新playerPosRef (单一数据源)
+      playerPosRef.current.add(moveVector);
       
       // 设置边界限制
-      currentPos.current.x = Math.max(bounds.minX, Math.min(bounds.maxX, currentPos.current.x));
-      currentPos.current.z = Math.max(bounds.minZ, Math.min(bounds.maxZ, currentPos.current.z));
+      playerPosRef.current.x = Math.max(bounds.minX+2, Math.min(bounds.maxX-2, playerPosRef.current.x));//预留2单位防止人物穿模
+      playerPosRef.current.z = Math.max(bounds.minZ+6, Math.min(bounds.maxZ-6, playerPosRef.current.z));//负向预留6单位，正向预留2单位，防止人物穿模
       
-      // 直接更新group位置，避免使用状态更新的延迟
+      // 更新group位置和旋转
       if (groupRef.current) {
-        groupRef.current.position.copy(currentPos.current);
+        groupRef.current.position.copy(playerPosRef.current);
         pikachu.rotation.set(0, rotation, 0);
-        camera.position.set(currentPos.current.x, currentPos.current.y+45, currentPos.current.z+45);
-        camera.lookAt(currentPos.current.x, currentPos.current.y-15, currentPos.current.z-15);
       }
     } else {
       actions.actions['Idle']?.play();
       actions.actions['Walking']?.stop();
-      // 即使不移动，也要确保group位置与currentPos一致
+      
+      // 即使不移动，也要确保group位置与playerPosRef一致
       if (groupRef.current) {
-        groupRef.current.position.copy(currentPos.current);
+        groupRef.current.position.copy(playerPosRef.current);
       }
     }
   });
     
   // 使用导入的3D模型来代替精灵图
   return (
-    <group ref={groupRef} position={playerPos} scale={2.2}>
-      <primitive object={pikachu}  scale={2.5} />
+    <group ref={groupRef} position={playerPosRef.current} scale={2.2} name="player">
+      <primitive object={pikachu} scale={2.5} />
     </group>
   );
 };
@@ -282,8 +602,8 @@ const Ground = ({ bounds }: { bounds: {minX: number; maxX: number; minZ: number;
   });
   
   // 计算地面尺寸
-  const groundWidth = bounds.maxX - bounds.minX + 84;
-  const groundDepth = bounds.maxZ - bounds.minZ + 60;
+  const groundWidth = bounds.maxX - bounds.minX + 2;
+  const groundDepth = bounds.maxZ - bounds.minZ + 2;
   
   // 创建地面平面
   const planeGeometry = new THREE.PlaneGeometry(
@@ -304,7 +624,7 @@ const Ground = ({ bounds }: { bounds: {minX: number; maxX: number; minZ: number;
   
   // 创建边界指示器 - 在边缘放置视觉标记
   const createBoundaryMarkers = () => {
-    const markers = [];
+    const markers: React.ReactNode[] = [];
     const spacing = 5; // 标记间距
     
     // 创建边界标记
@@ -387,7 +707,10 @@ const Ground = ({ bounds }: { bounds: {minX: number; maxX: number; minZ: number;
   );
 };
 // 饥荒风格的装饰物
-const Decoration = ({ position, type, tree, rotationY }: { position: [number, number, number], type: string, tree: THREE.Object3D, rotationY: number }) => {
+const Decoration = ({ position, type, model, rotationY = 0 }: { position: [number, number, number], type: string, model: THREE.Object3D, rotationY?: number }) => {
+  // Use the model directly since it's expected to be passed in
+  const decorModel = model;
+  
   // 根据类型选择不同的装饰物
   let height = 0.5;
   let scale = 1 as number;
@@ -406,7 +729,7 @@ const Decoration = ({ position, type, tree, rotationY }: { position: [number, nu
       break;
     case 'grass':
       height = 0.4;
-      scale = 1;
+      scale = 2;
       color = '#32cd32';
       break;
   }
@@ -415,24 +738,11 @@ const Decoration = ({ position, type, tree, rotationY }: { position: [number, nu
     <group position={position}>
       <Billboard follow={true} scale={scale}>
         {type === 'tree' && (
-          // <>
-          //   {/* 树干 */}
-          //   <mesh position={[0, 1, 0]}>
-          //     <cylinderGeometry args={[0.2, 0.3, 2, 8]} />
-          //     <meshStandardMaterial color="#8b4513" />
-          //   </mesh>
-            
-          //   {/* 树冠 */}
-          //   <mesh position={[0, 2.2, 0]}>
-          //     <coneGeometry args={[1.2, 2, 8]} />
-          //     <meshStandardMaterial color="#006400" />
-          //   </mesh>
-          // </>
-          <primitive object={tree.clone()} scale={25} rotation={[0, rotationY, 0]}/>
+          <primitive object={decorModel.clone()} scale={50} rotation={[0, rotationY, 0]}/>
         )}
         
         {type === 'rock' && (
-          <primitive object={tree.clone()} scale={10} rotation={[0, rotationY, 0]}/>
+          <primitive object={decorModel.clone()} scale={5} rotation={[0, rotationY, 0]}/>
         )}
         
         {type === 'grass' && (
@@ -464,14 +774,14 @@ const Decoration = ({ position, type, tree, rotationY }: { position: [number, nu
 };
 
 // 创建随机的世界装饰
-const generateDecorations = () => {
+const generateDecorations = (X:number,Z:number) => {
   const decorations = [];
   const types = ['tree', 'rock', 'grass'];
   
   // 生成50个随机装饰
-  for (let i = 0; i < 50; i++) {
-    const x = Math.random() * 100 - 50;
-    const z = Math.random() * 100 - 50;
+  for (let i = 0; i < 400; i++) {
+    const x = Math.random() * X - X/2;
+    const z = Math.random() * Z - Z/2;
     const type = types[Math.floor(Math.random() * types.length)];
     const rotationY = Math.random() * 2 * Math.PI;
     
@@ -622,69 +932,571 @@ const FloatingItem = ({ position, imagePath, type = 'default' }: {
   );
 };
 
-// 主游戏场景
+// Cave entrance component for the above-ground world
+const CaveEntrance = ({ position, caveId, onEnterCave }: { 
+  position: [number, number, number];
+  caveId: string;
+  onEnterCave: (caveId: string) => void;
+}) => {
+  const playerRef = useRef<THREE.Vector3 | null>(null);
+  const [isPlayerNearby, setIsPlayerNearby] = useState(false);
+  
+  // Get player position from the Player component
+  useFrame(({ scene }) => {
+    // Find the player in the scene
+    scene.traverse((object) => {
+      if (object.name === 'player') {
+        playerRef.current = object.position;
+      }
+    });
+    
+    // Check if player is nearby - increased detection radius for better usability
+    if (playerRef.current) {
+      const distance = new THREE.Vector3(...position).distanceTo(playerRef.current);
+      setIsPlayerNearby(distance < 5); // Increased from 3 to 5 for better detection
+    }
+  });
+  
+  // Listen for space key press when player is nearby
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === ' ' && isPlayerNearby) {
+        onEnterCave(caveId);
+      }
+    };
+    
+    if (isPlayerNearby) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPlayerNearby, onEnterCave, caveId]);
+  
+  return (
+    <group position={position}>
+      {/* Cave entrance hole */}
+      <mesh position={[0, 1, 0]} rotation={[-Math.PI/2, 0, 0]}>
+        <circleGeometry args={[1.5, 32]} />
+        <meshBasicMaterial color="black" />
+      </mesh>
+      
+      {/* Stone rim */}
+      <mesh position={[0, -0.39, 0]} rotation={[-Math.PI/2, 0, 0]}>
+        <ringGeometry args={[1.5, 2, 32]} />
+        <meshStandardMaterial color="#777777" roughness={1} />
+      </mesh>
+      
+      {/* Interaction prompt */}
+      {isPlayerNearby && (
+        <Billboard position={[0, 1.5, 0]} follow={true}>
+          <mesh>
+            <planeGeometry args={[2, 0.5]} />
+            <meshBasicMaterial color="#222222" transparent opacity={0.8} />
+          </mesh>
+          <mesh position={[0, 0, 0.01]}>
+            <planeGeometry args={[1.8, 0.3]} />
+            <meshBasicMaterial 
+              color="#ffffff"
+              map={(() => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 64;
+                const context = canvas.getContext('2d');
+                if (context) {
+                  context.fillStyle = '#ffffff';
+                  context.font = 'bold 28px Arial';
+                  context.textAlign = 'center';
+                  context.textBaseline = 'middle';
+                  context.fillText('按空格键进入洞穴', 128, 32);
+                }
+                const texture = new THREE.CanvasTexture(canvas);
+                return texture;
+              })()}
+            />
+          </mesh>
+        </Billboard>
+      )}
+    </group>
+  );
+};
+
+// Cave exit component for the underground world
+const CaveExit = ({ position, onExitCave }: { 
+  position: [number, number, number];
+  onExitCave: () => void;
+}) => {
+  const playerRef = useRef<THREE.Vector3 | null>(null);
+  const [isPlayerNearby, setIsPlayerNearby] = useState(false);
+  
+  // Get player position from the Player component
+  useFrame(({ scene }) => {
+    // Find the player in the scene
+    scene.traverse((object) => {
+      if (object.name === 'player') {
+        playerRef.current = object.position;
+      }
+    });
+    
+    // Check if player is nearby
+    if (playerRef.current) {
+      const distance = new THREE.Vector3(...position).distanceTo(playerRef.current);
+      setIsPlayerNearby(distance < 5); // Increased from 3 to 5 for better detection
+    }
+  });
+  
+  // Listen for space key press when player is nearby
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === ' ' && isPlayerNearby) {
+        onExitCave();
+      }
+    };
+    
+    if (isPlayerNearby) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPlayerNearby, onExitCave]);
+  
+  return (
+    <group position={position}>
+      {/* Light beam from above */}
+      <mesh position={[0, 5, 0]} rotation={[0, 0, 0]}>
+        <coneGeometry args={[1.5, 10, 32, 1, false, 0, Math.PI * 2]} />
+        <meshBasicMaterial color="#ffffaa" transparent opacity={0.2} side={THREE.DoubleSide} />
+      </mesh>
+      
+      {/* Ladder going up */}
+      <mesh position={[0, 2, 0]}>
+        <cylinderGeometry args={[1, 1, 4, 8]} />
+        <meshStandardMaterial color="#8b4513" wireframe={true} />
+      </mesh>
+      
+      {/* Light source */}
+      <pointLight position={[0, 8, 0]} intensity={1} color="#ffffee" distance={15} />
+      
+      {/* Ground marking */}
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI/2, 0, 0]}>
+        <circleGeometry args={[1.5, 32]} />
+        <meshStandardMaterial color="#ddddcc" roughness={0.3} />
+      </mesh>
+      
+      {/* Interaction prompt */}
+      {isPlayerNearby && (
+        <Billboard position={[0, 1.5, 0]} follow={true}>
+          <mesh>
+            <planeGeometry args={[2, 0.5]} />
+            <meshBasicMaterial color="#222222" transparent opacity={0.8} />
+          </mesh>
+          <mesh position={[0, 0, 0.01]}>
+            <planeGeometry args={[1.8, 0.3]} />
+            <meshBasicMaterial 
+              color="#ffffff"
+              map={(() => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 64;
+                const context = canvas.getContext('2d');
+                if (context) {
+                  context.fillStyle = '#ffffff';
+                  context.font = 'bold 28px Arial';
+                  context.textAlign = 'center';
+                  context.textBaseline = 'middle';
+                  context.fillText('按空格键返回地面', 128, 32);
+                }
+                const texture = new THREE.CanvasTexture(canvas);
+                return texture;
+              })()}
+            />
+          </mesh>
+        </Billboard>
+      )}
+    </group>
+  );
+};
+
+// Cave component - a reusable cave environment
+const Cave = ({ 
+  caveData, 
+  onExitCave,
+  isCave
+}: { 
+  caveData: CaveData; 
+  onExitCave: () => void;
+  isCave: boolean;
+}) => {
+  // Calculate cave dimensions based on size
+  const caveSize = caveData.size;
+  const bounds = {
+    minX: -70 * caveSize, // 缩小洞穴边界范围，使边界更符合视觉大小
+    maxX: 70 * caveSize,
+    minZ: -50 * caveSize,
+    maxZ: 50 * caveSize
+  };
+  
+  // Reference to the player for cave features
+  const playerRef = useRef<THREE.Vector3 | null>(null);
+  
+  // Update player position reference (but not camera)
+  useFrame(({ scene }) => {
+    // Find player in scene
+    scene.traverse((object) => {
+      if (object.name === 'player') {
+        playerRef.current = object.position.clone();
+      }
+    });
+    
+    // Camera positioning has been moved to CameraController
+  });
+  
+  // 添加边界可视化指示器
+  const BoundaryMarkers = () => {
+    const markers: React.ReactNode[] = [];
+    const markerSize = 1;
+    const markerHeight = 1.5;
+    
+    // 外墙边界 - 使用简单墙壁标记边界
+    const createWall = (start: [number, number, number], end: [number, number, number], index: number) => {
+      const midpoint = [
+        (start[0] + end[0]) / 2,
+        (start[1] + end[1]) / 2,
+        (start[2] + end[2]) / 2
+      ] as [number, number, number];
+      
+      const length = Math.sqrt(
+        Math.pow(end[0] - start[0], 2) +
+        Math.pow(end[2] - start[2], 2)
+      );
+      
+      const rotation = Math.atan2(midpoint[0], midpoint[2]);
+
+      return (
+        <mesh key={`wall-${index}`} position={midpoint} rotation={[0, rotation, 0]}>
+          <boxGeometry args={[length, markerHeight, 0.5]} />
+          <meshStandardMaterial color="#7a4e3c"/>
+        </mesh>
+      );
+    };
+    
+    // 创建四周围墙
+    const walls = [
+      // 北墙
+      [[bounds.minX, 0, bounds.minZ], [bounds.maxX, 0, bounds.minZ]],
+      // 东墙
+      [[bounds.maxX, 0, bounds.minZ], [bounds.maxX, 0, bounds.maxZ]],
+      // 南墙
+      [[bounds.maxX, 0, bounds.maxZ], [bounds.minX, 0, bounds.maxZ]],
+      // 西墙
+      [[bounds.minX, 0, bounds.maxZ], [bounds.minX, 0, bounds.minZ]]
+    ];
+    
+    walls.forEach((wall, index) => {
+      markers.push(createWall(wall[0] as [number, number, number], wall[1] as [number, number, number], index));
+    });
+    
+    // 添加角落石柱
+    const corners = [
+      [bounds.minX, 0, bounds.minZ],
+      [bounds.maxX, 0, bounds.minZ],
+      [bounds.maxX, 0, bounds.maxZ],
+      [bounds.minX, 0, bounds.maxZ]
+    ];
+    
+    corners.forEach((corner, index) => {
+      markers.push(
+        <mesh key={`corner-${index}`} position={[corner[0], markerHeight/2, corner[2]]}>
+          <cylinderGeometry args={[markerSize/2, markerSize/2, markerHeight, 8]} />
+          <meshStandardMaterial color="#5c5c5c" />
+        </mesh>
+      );
+    });
+    
+    return <>{markers}</>;
+  };
+  
+  // Create cave mesh with walls and ceiling
+  const CaveMesh = () => {
+    // Cave dimensions
+    const width = bounds.maxX - bounds.minX;
+    const depth = bounds.maxZ - bounds.minZ;
+    const height = 10 * caveSize;
+    
+    // Textures
+    const caveTexture = useTexture(ground_stone);
+    caveTexture.wrapS = THREE.RepeatWrapping;
+    caveTexture.wrapT = THREE.RepeatWrapping;
+    caveTexture.repeat.set(caveSize * 20, caveSize * 10);
+    
+    // Cave walls and floor material
+    const caveMaterial = new THREE.MeshStandardMaterial({
+      map: caveTexture,
+      roughness: 1.0,
+      metalness: 0.1,
+      side: THREE.DoubleSide
+    });
+
+    // Generate floor with displacement
+    const floorGeometry = new THREE.PlaneGeometry(
+      width, 
+      depth, 
+      Math.min(Math.ceil(width/2), 100),  // 限制最大宽度分段数为100
+      Math.min(Math.ceil(depth/2), 100)   // 限制最大深度分段数为100
+    );
+
+    for (let i = 0; i < floorGeometry.attributes.position.count; i++) {
+      const y = floorGeometry.attributes.position.getZ(i);
+      if (y !== 0) {
+        floorGeometry.attributes.position.setZ(i, y + Math.random() * 0.4 - 0.2);
+      }
+    }
+    
+    // Generate stalagmites
+    const generateStalagmites = () => {
+      const stalagmiteCount = Math.floor(10 * caveSize);
+      const stalagmites = [];
+      
+      for (let i = 0; i < stalagmiteCount; i++) {
+        const x = (Math.random() * width - width/2) * 0.8;
+        const z = (Math.random() * depth - depth/2) * 0.8;
+        const stalagmiteHeight = 1 + Math.random() * 2;
+        
+        stalagmites.push(
+          <mesh 
+            key={`stalagmite-${i}`}
+            position={[x, stalagmiteHeight/2, z]}
+            castShadow
+          >
+            <coneGeometry args={[0.3 + Math.random() * 0.4, stalagmiteHeight, 5, 1, false, Math.PI]} />
+            <meshStandardMaterial 
+              color={new THREE.Color(0x554444 + Math.floor(Math.random() * 0x111100))}
+              roughness={1}
+            />
+          </mesh>
+        );
+      }
+      
+      return stalagmites;
+    };
+    
+    // Generate glowing mushrooms as light sources
+    const generateGlowingMushrooms = () => {
+      const mushroomCount = Math.floor(8 * caveSize);
+      const mushrooms = [];
+      
+      // Random colors for mushrooms
+      const colors = [0x88ccff, 0x88ffcc, 0xccff88, 0xffcc88];
+      
+      for (let i = 0; i < mushroomCount; i++) {
+        const x = (Math.random() * width - width/2) * 0.9;
+        const z = (Math.random() * depth - depth/2) * 0.9;
+        const scale = 0.3 + Math.random() * 0.5;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        
+        mushrooms.push(
+          <group key={`mushroom-${i}`} position={[x, 0.01, z]}>
+            {/* Stem */}
+            <mesh position={[0, 0.3 * scale, 0]}>
+              <cylinderGeometry args={[0.1 * scale, 0.15 * scale, 0.6 * scale, 8]} />
+              <meshStandardMaterial color={0xddddcc} />
+            </mesh>
+            
+            {/* Cap */}
+            <mesh position={[0, 0.6 * scale, 0]}>
+              <sphereGeometry args={[0.3 * scale, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <meshStandardMaterial 
+                color={color} 
+                emissive={color} 
+                emissiveIntensity={1.5} 
+              />
+            </mesh>
+            
+            {/* Light source */}
+            <pointLight 
+              distance={5 + scale * 5} 
+              intensity={0.8} 
+              color={new THREE.Color(color)} 
+              position={[0, 0.6 * scale, 0]} 
+            />
+          </group>
+        );
+      }
+      
+      return mushrooms;
+    };
+    
+    return (
+      <group name="cave-interior">
+        {/* Floor - positioned at ground level with adjusted rotation */}
+        <mesh rotation={[-Math.PI/2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+          <primitive object={floorGeometry} />
+          <primitive object={caveMaterial} attach="material" />
+        </mesh>
+
+        <primitive object={new AxesHelper(5)} position={[0, 0.1, 0]} />
+        
+        {/* 添加可见边界 */}
+        <BoundaryMarkers />
+        
+        {/* Stalagmites */}
+        {generateStalagmites()}
+        
+        {/* Glowing mushrooms */}
+        {generateGlowingMushrooms()}
+        
+        {/* Cave exit with ladder/light */}
+        <CaveExit 
+          position={caveData.exitPosition} 
+          onExitCave={onExitCave} 
+        />
+        
+        {/* Cave-specific items */}
+        {caveData.caveItems?.map((item) => (
+          <FloatingItem
+            key={item.id}
+            position={item.position}
+            imagePath={
+              item.type === 'weapon' ? weapon : 
+              item.type === 'food' ? food : 
+              item.type === 'shield' ? shield : treasure
+            }
+            type={item.type || 'default'}
+          />
+        ))}
+      </group>
+    );
+  };
+  
+  return (
+    <>
+      {/* Cave-specific fog and lighting */}
+      <group visible={isCave}>
+        <fog attach="fog" args={["#111122", 10, 30 * caveSize]} />
+        <ambientLight intensity={0.5} /> {/* Increased ambient light for better visibility */}
+        <directionalLight position={[0, 10, 0]} intensity={0.3} /> {/* Add some directional light */}
+        
+        {/* Main cave mesh */}
+        <CaveMesh />
+      </group>
+    </>
+  );
+};
+
+// Main game scene
 const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, height }) => {
-  const bush = useFBX('src/ui/assets/models/items/bush/bush.FBX');
-  const bamboo = useFBX('src/ui/assets/models/items/bamboo/bamboo.FBX');
-  const hemp = useFBX('src/ui/assets/models/items/hemp/hemp.FBX');
-  const {scene:tree} = useGLTF('src/ui/assets/models/items/lowpoly_tree/lowpoly_tree.gltf');
-  const {nodes:stone} = useGLTF('src/ui/assets/models/items/stone/stone.gltf');
-  const {scene:flower} = useGLTF('src/ui/assets/models/items/flower/flower.gltf');
-  const stonearray = [stone.st1_low003, stone.st2_low003, stone.st3_low003, stone.st4_low003]
-  const loader = new TGALoader();
-  loader.setPath('src/ui/assets/models/items/');
-  const bambooTexture = loader.load('bamboo/diffuse.tga');
-  const bushTexture = loader.load('bush/diffuse.tga');
-  const hempTexture = loader.load('hemp/diffuse.tga');
-  bamboo.traverse((child) => {
-    if (child instanceof THREE.Mesh) {
-      child.material.map = bambooTexture;
-    }
+  const positionRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
+  const [activeCaveId, setActiveCaveId] = useState<string>("surface");
+  const lastEntranceRef = useRef<[number, number, number]>([0, 0, 0]);
+  
+  // 当前使用的边界状态
+  const [currentBounds, setCurrentBounds] = useState({
+    minX: -width / (4),  // 地面默认边界
+    maxX: width / (4),
+    minZ: -height / (4),
+    maxZ: height / (4)
   });
-  bush.traverse((child) => {
-    if (child instanceof THREE.Mesh) {
-      child.material.map = bushTexture;
+  
+  // 优先加载关键模型
+  const { scene:tree } = useGLTF(PRELOAD_ASSETS.models.tree);
+  const { nodes:stone } = useGLTF(PRELOAD_ASSETS.models.stone);
+  const { scene:flower } = useGLTF(PRELOAD_ASSETS.models.flower);
+  
+  // Find active cave data
+  const activeCave = useMemo(() => {
+    return CAVES_DATA.find(cave => cave.id === activeCaveId) || CAVES_DATA[0];
+  }, [activeCaveId]);
+  
+  // 根据当前环境更新边界
+  useEffect(() => {
+    if (activeCaveId !== 'surface') {
+      // 计算洞穴边界 - 使用洞穴大小
+      const caveSize = activeCave.size;
+      setCurrentBounds({
+        minX: -70 * caveSize,
+        maxX: 70 * caveSize,
+        minZ: -50 * caveSize,
+        maxZ: 50 * caveSize
+      });
+    } else {
+      // 恢复地面边界
+      setCurrentBounds({
+        minX: -width / (4),
+        maxX: width / (4),
+        minZ: -height / (4),
+        maxZ: height / (4)
+      });
     }
-  });
-  hemp.traverse((child) => {
-    if (child instanceof THREE.Mesh) {
-      child.material.map = hempTexture;
+  }, [activeCaveId, activeCave, width, height]);
+  
+  // Handle entering a specific cave
+  const handleEnterCave = useCallback((caveId: string) => {
+    const cave = CAVES_DATA.find(c => c.id === caveId);
+    if (cave) {
+      // Save the entrance position for returning later
+      lastEntranceRef.current = cave.entrancePosition;
+      // Position the player properly in the cave - raised the z position to ensure player is above floor
+      positionRef.current.set(0, 0.01, 5);
+      setActiveCaveId(caveId);
     }
-  });
-  const [decorations] = useState(() => generateDecorations());
-  // 添加示例物品
+  }, []);
+  
+  // Handle exiting current cave
+  const handleExitCave = useCallback(() => {
+    // Restore player to the saved entrance position
+    positionRef.current.set(
+      lastEntranceRef.current[0], 
+      lastEntranceRef.current[1], 
+      lastEntranceRef.current[2]
+    );
+    setActiveCaveId('surface');
+  }, []);
+  
+  // 创建石头数组
+  const stonearray = useMemo(() => {
+    if (!stone) return [];
+    return [stone.st1_low003, stone.st2_low003, stone.st3_low003, stone.st4_low003];
+  }, [stone]);
+  
+  // 生成装饰物和样本物品
+  const [decorations] = useState(() => generateDecorations(currentBounds.maxX - currentBounds.minX, currentBounds.maxZ - currentBounds.minZ));
+   
+  // Generate sample items
   const [sampleItems] = useState(() => [
     {
       id: 'sword-01',
       name: '武器-剑',
-      position: { x: width/4 * 0.25, y: height/4 * 0.25 },
+      position: { x: 10.5, y: 10.5 },
       type: 'weapon',
       imagePath: weapon
     },
     {
       id: 'apple-01',
       name: '食物-苹果',
-      position: { x: width/4 * 0.75, y: height/4 * 0.25 },
+      position: { x: -10.5, y: 10.5 },
       type: 'food',
       imagePath: food
     },
     {
       id: 'shield-01',
       name: '资源-盾牌',
-      position: { x: width/4 * 0.25, y: height/4 * 0.75 },
+      position: { x: 10.5, y: -10.5 },
       type: 'shield',
       imagePath: shield
     },
     {
       id: 'chest-01',
       name: '宝箱',
-      position: { x: width/4 * 0.75, y: height/4 * 0.75 },
+      position: { x: -10.5, y: -10.5 },
       type: 'treasure',
       imagePath: treasure
     },
   ]);
   
-  // 转换2D坐标到3D空间 - 根据容器尺寸动态调整
+  // Convert 2D coordinates to 3D space
   const to3D = useRef((x: number, y: number): [number, number, number] => {
     return [
       (x - width/2), 
@@ -693,111 +1505,205 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
     ];
   }).current;
   
-  // 计算游戏区域边界，确保与容器边缘对齐
-  const bounds = useMemo(() => {
+  // Calculate game area bounds
+  const surfaceBounds = useMemo(() => {
     return {
-      minX: -width / (4 ),  // 左边界
-      maxX: width / (4 ),   // 右边界
-      minZ: -height / (4 ), // 上边界
-      maxZ: height / (4)   // 下边界
+      minX: -width / (4),  // Left boundary
+      maxX: width / (4),   // Right boundary
+      minZ: -height / (4), // Top boundary
+      maxZ: height / (4)   // Bottom boundary
     };
   }, [width, height]);
   
+  // Add camera controller to follow player in both environments
+  const CameraController = ({bounds}: {bounds: {minX: number; maxX: number; minZ: number; maxZ: number}}) => {
+    const { camera } = useThree();
+    
+    useFrame(() => {
+      if (!positionRef.current) return;
+      
+      if (activeCaveId === 'surface') {
+        // Surface camera position
+        camera.position.x = Math.max(bounds.minX+42.5, Math.min(bounds.maxX-42.5, positionRef.current.x));
+        camera.position.y = 45;
+        camera.position.z = Math.max(bounds.minZ+28.5, Math.min(bounds.maxZ-28.5, positionRef.current.z)) + 45;
+        camera.zoom = 20;
+        camera.lookAt(camera.position.x, camera.position.y-45, camera.position.z-45);
+      } else {
+        // Cave camera position
+        camera.position.x = Math.max(bounds.minX+42.5*activeCave.size, Math.min(bounds.maxX-42.5*activeCave.size, positionRef.current.x));
+        camera.position.y = 15*activeCave.size;
+        camera.position.z = Math.max(bounds.minZ+29*activeCave.size, Math.min(bounds.maxZ-29*activeCave.size, positionRef.current.z)) + 15*activeCave.size;
+        camera.zoom = 20/activeCave.size;
+        camera.lookAt(camera.position.x, camera.position.y-15*activeCave.size, camera.position.z-15*activeCave.size);
+      }
+    });
+    
+    return null;
+  };
+  
   return (
     <>
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[0, 20, 0]} intensity={0.7} castShadow />
-
-      {/* 添加坐标轴辅助线（X轴红色，Y轴绿色，Z轴蓝色） */}
-      <primitive object={new AxesHelper(5)} position={[0, 0.02, 0]} />
-
-      {/* 玩家精灵 */}
-      <Player playerPos={[0, 0, 0]} bounds={bounds} />
+      {/* Player character */}
+      <Player playerPosRef={positionRef} bounds={currentBounds} isCave={activeCaveId !== "surface"}/>
       
-      {/* 使用正交相机创建自上而下的鸟瞰视角，动态适应容器尺寸 */}
+      {/* Camera controller */}
+      <CameraController bounds={currentBounds}/>
+      
+      {/* Orthographic Camera */}
       <OrthographicCamera 
         makeDefault
-        position={[0, 15, 0]} 
-        rotation={[-Math.PI/4, 0, 0]}
         zoom={20}
         near={0.1}
         far={1000}
       />
       
-      {/* 游戏地面 - 尺寸与边界匹配 */}
-      <Ground bounds={bounds} />
-      
-      <primitive object={bamboo} position={[10, 0, 10]} scale={0.08} rotation={[0, Math.PI/2, 0]}/>
-      <primitive object={bush} position={[-10, 0, -10]} scale={0.1} rotation={[0, 0, 0]}/>
-      <primitive object={hemp} position={[10, 0, -10]} scale={0.1} rotation={[0, Math.PI/2, 0]}/>
-      <primitive object={stonearray[0]} position={[10, 0, 10]} scale={0.01} rotation={[0, Math.PI/2, 0]}/>
-      {/* 世界装饰 - 根据边界生成 */}
-      {decorations.map((decoration) => {
-        // 将装饰物限制在边界内
-        const x = Math.min(bounds.maxX - 1, Math.max(bounds.minX + 1, decoration.position[0]));
-        const z = Math.min(bounds.maxZ - 1, Math.max(bounds.minZ + 1, decoration.position[2]));
-        return (
-          <Decoration
-            key={decoration.id}
-            position={[x, decoration.position[1], z]}
-            type={decoration.type}
-            tree={(decoration.type === 'tree') ? tree : (decoration.type === 'rock') ? stonearray[Math.floor(Math.random() * stonearray.length)] : flower}
-            rotationY={decoration.rotationY}
-          />
-        );
-      })}
-      
-      {/* 游戏物品 */}
-      {worldItems.map((item) => {
-        if (item.position && item.position.x && item.position.y) {
-          const itemPos = to3D(item.position.x, item.position.y);
+      {/* Render either the surface world or a specific cave */}
+        {/* Underground cave environment */}
+        <Cave isCave={activeCaveId !== "surface"}
+          caveData={activeCave}
+          onExitCave={handleExitCave}
+        />
+        {/* Surface world environment */}
+        <group visible={activeCaveId === "surface"}>
+          {/* Surface lighting */}
+          <ambientLight intensity={0.8} />
+          <directionalLight position={[0, 20, 0]} intensity={0.7} castShadow />
           
-          // 如果有图片路径，使用FloatingItem组件渲染
-          if (item.imagePath) {
+          {/* Helper */}
+          <primitive object={new AxesHelper(5)} position={[0, 0.02, 0]} />
+          
+          {/* Ground */}
+          <Ground bounds={surfaceBounds} />
+          
+          {/* Cave entrances */}
+          {CAVES_DATA.map(cave => (
+            <CaveEntrance 
+              key={cave.id}
+              position={cave.entrancePosition}
+              caveId={cave.id}
+              onEnterCave={handleEnterCave}
+            />
+          ))}
+          
+          {/* World elements */}
+          <primitive object={stonearray[0]} position={[-10, 0, 10]} scale={10} rotation={[0, Math.PI/2, 0]}/>
+          
+          {/* World decorations */}
+          {decorations.map((decoration) => {
+            // Keep decorations within boundaries
+            const decorX = Math.min(surfaceBounds.maxX - 1, Math.max(surfaceBounds.minX + 1, decoration.position[0]));
+            const decorZ = Math.min(surfaceBounds.maxZ - 1, Math.max(surfaceBounds.minZ + 1, decoration.position[2]));
+            
+            // Here's the key part - pass the right object based on decoration type
+            const decorObject = decoration.type === 'tree' ? tree : 
+                                decoration.type === 'rock' ? stonearray[Math.floor(Math.random() * stonearray.length)] : 
+                                flower;
+                               
             return (
-              <FloatingItem
-                key={item.id}
-                position={itemPos}
-                imagePath={item.imagePath}
-                type={item.type}
+              <Decoration
+                key={decoration.id}
+                position={[decorX, decoration.position[1], decorZ]}
+                type={decoration.type}
+                model={decorObject}  // Pass the correct object based on type
+                rotationY={decoration.rotationY}
               />
             );
-          }
+          })}
           
-          // 否则使用默认的WorldItem组件
-          return (
-            <WorldItem 
-              key={item.id}
-              name={item.name}
-              position={itemPos}
-            />
-          );
-        }
-        return null;
-      })}
-      
-      {/* 示例物品 */}
-      {sampleItems.map((item) => {
-        if (item.position && item.position.x && item.position.y) {
-          const itemPos = to3D(item.position.x, item.position.y);
-          return (
-            <FloatingItem
-              key={item.id}
-              position={itemPos}
-              imagePath={item.imagePath}
-              type={item.type}
-            />
-          );
-        }
-        return null;
-      })}
+          {/* Surface items */}
+          {worldItems.map((item) => {
+            if (item.position && item.position.x && item.position.y) {
+              const itemPos = to3D(item.position.x, item.position.y);
+              
+              if (item.imagePath) {
+                return (
+                  <FloatingItem
+                    key={item.id}
+                    position={itemPos}
+                    imagePath={item.imagePath}
+                    type={item.type}
+                  />
+                );
+              }
+              
+              return (
+                <WorldItem 
+                  key={item.id}
+                  name={item.name}
+                  position={itemPos}
+                />
+              );
+            }
+            return null;
+          })}
+          
+          {/* Sample items */}
+          {sampleItems.map((item) => {
+            if (item.position && item.position.x && item.position.y) {
+              const itemPos = to3D(item.position.x, item.position.y);
+              return (
+                <FloatingItem
+                  key={item.id}
+                  position={itemPos}
+                  imagePath={item.imagePath}
+                  type={item.type}
+                />
+              );
+            }
+            return null;
+          })}
+        </group>
     </>
   );
 };
 
-// 游戏主组件
+// Game25D main component
 const Game25D: React.FC<Game25DProps> = (props) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isGameStarted, setIsGameStarted] = useState(false);
+  const [fadeState, setFadeState] = useState<'in' | 'out' | 'none'>('none');
+  const [sceneReady, setSceneReady] = useState(false);
+  
+  // 资源加载完成回调
+  const handleAssetsLoaded = useCallback(() => {
+    console.log("所有游戏资源加载完成!");
+    // 标记场景已准备好，但不立即显示
+    setSceneReady(true);
+  }, []);
+  
+  // 开始游戏回调 - 添加淡入效果
+  const handleStartGame = useCallback(() => {
+    // 开始淡出加载界面
+    setFadeState('out');
+    
+    // 设置短暂延迟让场景预热
+    setTimeout(() => {
+      setIsGameStarted(true);
+      
+      // 设置另一个小延迟后移除加载界面
+      setTimeout(() => {
+        setIsLoading(false);
+        // 开始淡入游戏界面
+        setFadeState('in');
+      }, 100);
+    }, 300);
+  }, []);
+  
+  // 立即开始游戏回调 - 也添加淡入效果
+  const handleStartImmediately = useCallback(() => {
+    console.log("用户选择立即开始游戏，继续加载资源中...");
+    setFadeState('out');
+    
+    setTimeout(() => {
+      setIsGameStarted(true);
+      setTimeout(() => {
+        setIsLoading(false);
+        setFadeState('in');
+      }, 100);
+    }, 300);
+  }, []);
 
   return (
     <div 
@@ -809,8 +1715,10 @@ const Game25D: React.FC<Game25DProps> = (props) => {
         overflow: 'hidden'
       }}
     >
+      {/* 游戏画布 - 改为始终渲染，但可见性由CSS控制 */}
       <Canvas 
         shadows 
+        frameloop={isGameStarted || sceneReady ? "always" : "demand"}
         dpr={[1, 2]}
         style={{
           position: 'absolute',
@@ -818,29 +1726,60 @@ const Game25D: React.FC<Game25DProps> = (props) => {
           left: 0,
           width: '100%',
           height: '100%',
-          display: 'block'
+          display: 'block',
+          opacity: fadeState === 'in' ? 1 : 0,
+          transition: 'opacity 500ms ease-in-out',
+          visibility: isGameStarted ? 'visible' : 'hidden'
         }}
       >
-        <GameScene {...props} />
+        <Suspense fallback={null}>
+          <AssetPreloader onLoaded={handleAssetsLoaded} />
+          {/* 始终渲染GameScene，但仅在需要时可见 */}
+          <GameScene {...props} />
+        </Suspense>
       </Canvas>
       
-      {/* 游戏UI */}
-      <div style={{
-        position: 'absolute',
-        bottom: '10px',
-        left: '10px',
-        padding: '10px',
-        background: 'rgba(0,0,0,0.5)',
-        color: 'white',
-        borderRadius: '5px',
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '14px',
-        pointerEvents: 'none',
-        zIndex: 100
-      }}>
-        <div>WASD: 移动角色</div>
-        <div>空格: 交互</div>
-      </div>
+      {/* 加载界面 - 添加淡出效果 */}
+      {isLoading && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          opacity: fadeState === 'out' ? 0 : 1,
+          transition: 'opacity 500ms ease-in-out',
+          zIndex: 1000,
+          pointerEvents: fadeState === 'out' ? 'none' : 'auto',
+        }}>
+          <LoadingScreen 
+            onStartGame={handleStartGame} 
+            onStartImmediately={handleStartImmediately} 
+          />
+        </div>
+      )}
+      
+      {/* Game UI - 添加淡入效果 */}
+      {isGameStarted && (
+        <div style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '10px',
+          padding: '10px',
+          background: 'rgba(0,0,0,0.5)',
+          color: 'white',
+          borderRadius: '5px',
+          fontFamily: 'Arial, sans-serif',
+          fontSize: '14px',
+          pointerEvents: 'none',
+          zIndex: 100,
+          opacity: fadeState === 'in' ? 1 : 0,
+          transition: 'opacity 500ms ease-in-out',
+        }}>
+          <div>WASD: 移动角色</div>
+          <div>空格: 交互</div>
+        </div>
+      )}
     </div>
   );
 };
