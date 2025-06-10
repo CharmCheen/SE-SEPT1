@@ -1946,9 +1946,6 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
             />
           ))}
           
-          {/* World elements */}
-          <primitive object={stonearray[0]} position={[-10, 0, 10]} scale={10} rotation={[0, Math.PI/2, 0]}/>
-          
           {/* World decorations */}
           {decorations.map((decoration) => {
             // Keep decorations within boundaries
