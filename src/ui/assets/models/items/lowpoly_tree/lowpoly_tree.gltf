@@ -1,0 +1,295 @@
+{
+  "accessors": [
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1440,
+      "max": [
+        7.786830425262451,
+        22.6690673828125,
+        10.169181823730469
+      ],
+      "min": [
+        -8.799661636352539,
+        9.437175750732422,
+        -11.443866729736328
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 17280,
+      "componentType": 5126,
+      "count": 1440,
+      "max": [
+        0.9854984283447266,
+        0.998950719833374,
+        0.9970828890800476
+      ],
+      "min": [
+        -0.9816815853118896,
+        -0.9993600845336914,
+        -0.9963642954826355
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1440,
+      "max": [
+        1.176208257675171,
+        0.8237918615341187
+      ],
+      "min": [
+        0.08810411393642426,
+        0.1762082278728485
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5125,
+      "count": 1440,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 34560,
+      "componentType": 5126,
+      "count": 1074,
+      "max": [
+        4.435147285461426,
+        16.40884780883789,
+        7.284271240234375
+      ],
+      "min": [
+        -4.142578601837158,
+        -0.07324028015136719,
+        -4.8019256591796875
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 47448,
+      "componentType": 5126,
+      "count": 1074,
+      "max": [
+        0.9928876161575317,
+        0.9899097084999084,
+        0.9897980690002441
+      ],
+      "min": [
+        -0.9991505742073059,
+        -0.9982156753540039,
+        -0.9950947761535645
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 11520,
+      "componentType": 5126,
+      "count": 1074,
+      "max": [
+        0.65625,
+        0.9960824847221375
+      ],
+      "min": [
+        0.3574036955833435,
+        0.003917515277862549
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 5760,
+      "componentType": 5125,
+      "count": 1098,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "extras": {
+      "author": "Varvara Krauchanka (https://sketchfab.com/krauchankavarvara)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/lowpoly-tree-301f157fc2844879b557464bfac6a71f",
+      "title": "lowpoly tree"
+    },
+    "generator": "Sketchfab-16.0.0",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 10152,
+      "name": "floatBufferViews",
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 20112,
+      "byteOffset": 10152,
+      "byteStride": 8,
+      "name": "floatBufferViews",
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 60336,
+      "byteOffset": 30264,
+      "byteStride": 12,
+      "name": "floatBufferViews",
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 90600,
+      "uri": "lowpoly_tree.bin"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "tree_branch_3_12green1",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.111635,
+          0.182,
+          0.051324,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.6
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "tree_branch_3_12lambert4",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.161,
+          0.114069,
+          0.067137,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.6
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "tree_branch_3_12:pPlatonic9_tree_branch_3_12:green1_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "tree_branch_3_12:pPlatonic9_tree_branch_3_12:lambert4_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 5,
+            "POSITION": 4,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "children": [
+        1
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        2.220446049250313e-16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Sketchfab_model"
+    },
+    {
+      "children": [
+        2
+      ],
+      "matrix": [
+        0.009999999776482582,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.009999999776482582,
+        0.0,
+        0.0,
+        -0.009999999776482582,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "f60c27ee540d474e992aee1df81f0c6c.fbx"
+    },
+    {
+      "children": [
+        3
+      ],
+      "name": "RootNode"
+    },
+    {
+      "children": [
+        4,
+        5
+      ],
+      "name": "tree_branch_3_12:pPlatonic9"
+    },
+    {
+      "mesh": 0,
+      "name": "tree_branch_3_12:pPlatonic9_tree_branch_3_12:green1_0"
+    },
+    {
+      "mesh": 1,
+      "name": "tree_branch_3_12:pPlatonic9_tree_branch_3_12:lambert4_0"
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Sketchfab_Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ]
+}
