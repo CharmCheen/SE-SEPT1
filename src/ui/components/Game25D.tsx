@@ -8,7 +8,8 @@ import {
   useGLTF, 
   useAnimations, 
   useFBX, 
-  useProgress  
+  useProgress,
+  Text  
 } from '@react-three/drei';
 import { TGALoader } from 'three-stdlib';
 import { AxesHelper } from 'three';
@@ -19,6 +20,13 @@ import food from '@/ui/assets/items/food.png';
 import shield from '@/ui/assets/items/shield.png';
 import treasure from '@/ui/assets/items/treasure.png';
 
+// 全局缓存 - 存储洞穴装饰物，确保每次进入同一洞穴时装饰物保持一致
+interface CaveDecorations {
+  stalagmites: React.ReactNode[];
+  mushrooms: React.ReactNode[];
+}
+const caveDecorationsCache = new Map<string, CaveDecorations>();
+
 interface Game25DProps {
   width: number;
   height: number;
@@ -26,13 +34,56 @@ interface Game25DProps {
   worldItems: Array<{ id: string; name: string; position: { x: number, y: number }; type?: string; imagePath?: string }>;
 }
 
-// Define cave data interface
 interface CaveData {
   id: string;
   entrancePosition: [number, number, number]; // Surface entrance position
   exitPosition: [number, number, number]; // Position inside cave where exit appears
   size: number; // Cave size multiplier
   caveItems?: Array<{ id: string; name: string; position: [number, number, number]; type?: string; imagePath?: string }>;
+}
+
+// 物品属性接口
+interface ItemAttributes {
+  id: string;
+  name: string;
+  description: string;
+  type: string;
+  effects: {
+    health?: number;      // 生命值影响
+    attack?: number;      // 攻击力影响
+    defense?: number;     // 防御力影响
+    speed?: number;       // 速度影响
+    special?: string;     // 特殊效果描述
+  };
+  rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+  stackable: boolean;     // 是否可堆叠
+  maxStack: number;       // 最大堆叠数量
+  imagePath: string;      // 图片路径
+  model?: string;         // 3D模型路径（可选）
+}
+
+// 玩家库存接口
+interface InventoryItem {
+  itemId: string;
+  quantity: number;
+}
+
+// 玩家状态接口
+interface PlayerStats {
+  health: number;
+  maxHealth: number;
+  attack: number;
+  defense: number;
+  speed: number;
+}
+
+// 游戏状态上下文接口
+interface GameContextType {
+  inventory: InventoryItem[];
+  playerStats: PlayerStats;
+  addToInventory: (itemId: string) => boolean;
+  removeFromInventory: (itemId: string, quantity?: number) => boolean;
+  showItemPickupMessage: (itemName: string) => void;
 }
 
 // List of caves for the game world
@@ -66,6 +117,139 @@ const CAVES_DATA: CaveData[] = [
     ]
   },
 ];
+
+// 定义游戏中的物品属性
+const ITEMS_DATA: Record<string, ItemAttributes> = {
+  // 武器类
+  'sword-01': {
+    id: 'sword-01',
+    name: '锋利的剑',
+    description: '一把锋利的剑，可以提高攻击力',
+    type: 'weapon',
+    effects: {
+      attack: 5
+    },
+    rarity: 'common',
+    stackable: false,
+    maxStack: 1,
+    imagePath: weapon
+  },
+  'cave3-weapon': {
+    id: 'cave3-weapon',
+    name: '远古之刃',
+    description: '一把古老的武器，拥有神秘的力量',
+    type: 'weapon',
+    effects: {
+      attack: 10,
+      special: '有几率造成额外伤害'
+    },
+    rarity: 'epic',
+    stackable: false,
+    maxStack: 1,
+    imagePath: weapon
+  },
+  
+  // 食物类
+  'apple-01': {
+    id: 'apple-01',
+    name: '新鲜苹果',
+    description: '恢复少量生命值',
+    type: 'food',
+    effects: {
+      health: 10
+    },
+    rarity: 'common',
+    stackable: true,
+    maxStack: 10,
+    imagePath: food
+  },
+  
+  // 资源类
+  'shield-01': {
+    id: 'shield-01',
+    name: '木盾',
+    description: '提供基础防御力',
+    type: 'shield',
+    effects: {
+      defense: 3
+    },
+    rarity: 'common',
+    stackable: false,
+    maxStack: 1,
+    imagePath: shield
+  },
+  
+  // 宝藏类
+  'chest-01': {
+    id: 'chest-01',
+    name: '宝箱',
+    description: '里面可能有珍贵的物品',
+    type: 'treasure',
+    effects: {
+      special: '打开后获得随机物品'
+    },
+    rarity: 'uncommon',
+    stackable: false,
+    maxStack: 1,
+    imagePath: treasure
+  },
+  'cave1-gem1': {
+    id: 'cave1-gem1',
+    name: '闪亮宝石',
+    description: '一颗闪闪发光的宝石，非常珍贵',
+    type: 'treasure',
+    effects: {
+      special: '可以用来升级装备'
+    },
+    rarity: 'rare',
+    stackable: true,
+    maxStack: 5,
+    imagePath: treasure
+  },
+  'cave1-mushroom1': {
+    id: 'cave1-mushroom1',
+    name: '发光蘑菇',
+    description: '一种罕见的发光蘑菇，具有神奇的效果',
+    type: 'resource',
+    effects: {
+      health: 5,
+      speed: 1,
+      special: '暂时提高移动速度'
+    },
+    rarity: 'uncommon',
+    stackable: true,
+    maxStack: 5,
+    imagePath: food
+  },
+  'cave2-treasure': {
+    id: 'cave2-treasure',
+    name: '神秘宝藏',
+    description: '隐藏在洞穴深处的宝藏',
+    type: 'treasure',
+    effects: {
+      special: '包含稀有物品和资源'
+    },
+    rarity: 'legendary',
+    stackable: false,
+    maxStack: 1,
+    imagePath: treasure
+  }
+};
+
+// 创建游戏上下文
+const GameContext = React.createContext<GameContextType>({
+  inventory: [],
+  playerStats: {
+    health: 100,
+    maxHealth: 100,
+    attack: 1,
+    defense: 1,
+    speed: 1
+  },
+  addToInventory: () => false,
+  removeFromInventory: () => false,
+  showItemPickupMessage: () => {}
+});
 
 // 游戏对象默认高度
 const GROUND_LEVEL = 0.01;
@@ -384,7 +568,7 @@ const Player = ({ playerPosRef, bounds, isCave }: {
   
   // 移动速度
   const moveSpeed = useRef(0.1);
-  
+
   // 键盘状态
   const keysRef = useRef({
     w: false,
@@ -797,14 +981,31 @@ const generateDecorations = (X:number,Z:number) => {
 };
 
 // 浮动物品组件 - 展示静态图片且带有2.5D效果
-const FloatingItem = ({ position, imagePath, type = 'default' }: { 
+const FloatingItem = ({ 
+  position, 
+  imagePath, 
+  type = 'default',
+  itemId = 'unknown'
+}: { 
   position: [number, number, number]; 
   imagePath: string;
   type?: string;
+  itemId?: string;
 }) => {
   // 引用和动画状态
   const groupRef = useRef<THREE.Group>(null!);
   const billboardRef = useRef<any>(null!);
+  const playerRef = useRef<THREE.Vector3 | null>(null);
+  const [isPlayerNearby, setIsPlayerNearby] = useState(false);
+  const [isPickedUp, setIsPickedUp] = useState(false);
+  const { addToInventory, showItemPickupMessage } = React.useContext(GameContext);
+  
+  // 获取物品属性
+  const itemData = useMemo(() => ITEMS_DATA[itemId] || {
+    name: '未知物品',
+    description: '这是一个未知物品',
+    rarity: 'common' as const
+  }, [itemId]);
   
   // 为不同类型物品设置不同浮动参数
   const itemSettings = useMemo(() => {
@@ -856,35 +1057,116 @@ const FloatingItem = ({ position, imagePath, type = 'default' }: {
         break;
     }
     
+    // 根据物品稀有度调整光效颜色
+    if (itemData) {
+      switch(itemData.rarity) {
+        case 'uncommon':
+          settings.color = '#44ff44';
+          break;
+        case 'rare':
+          settings.color = '#4444ff';
+          break;
+        case 'epic':
+          settings.color = '#aa44ff';
+          break;
+        case 'legendary':
+          settings.color = '#ffaa44';
+          break;
+      }
+    }
+    
     return settings;
-  }, [type]);
+  }, [type, itemData]);
   
   // 加载图片纹理
   const texture = useTexture(imagePath);
   
-  // 动画系统
-  useFrame((state, delta) => {
-    if (groupRef.current) {
-      const time = state.clock.getElapsedTime();
-      
-      // 上下浮动效果
-      if (itemSettings.bobEffect) {
-        const floatOffset = Math.sin(time * itemSettings.floatSpeed) * itemSettings.floatHeight;
-        groupRef.current.position.y = position[1] + floatOffset + ITEM_HEIGHT;
+  // 检测玩家是否靠近
+  useFrame(({ scene }) => {
+    if (isPickedUp) return;
+    
+    // 查找场景中的玩家
+    scene.traverse((object) => {
+      if (object.name === 'player') {
+        playerRef.current = object.position;
       }
-      
-      // 旋转效果
-      if (itemSettings.spinEffect && billboardRef.current) {
-        billboardRef.current.rotation.y = time * itemSettings.rotationSpeed;
-      }
-      
-      // 脉动缩放效果
-      if (itemSettings.pulseEffect && billboardRef.current) {
-        const pulseScale = 1.0 + Math.sin(time * 2) * 0.1;
-        billboardRef.current.scale.set(pulseScale, pulseScale, pulseScale);
-      }
+    });
+    
+    // 检查玩家是否靠近
+    if (playerRef.current) {
+      const distance = new THREE.Vector3(...position).distanceTo(playerRef.current);
+      setIsPlayerNearby(distance < 3); // 3个单位的拾取范围
     }
   });
+  
+  // 检查物品是否已在库存中
+  const { inventory } = React.useContext(GameContext);
+  const isInInventory = useMemo(() => {
+    return inventory.some(item => item.itemId === itemId);
+  }, [inventory, itemId]);
+  
+  // 如果物品已在库存中，标记为已拾取
+  useEffect(() => {
+    if (isInInventory && !isPickedUp) {
+      setIsPickedUp(true);
+    }
+  }, [isInInventory, isPickedUp]);
+  
+  // 监听E键按下事件
+  useEffect(() => {
+    if (!isPlayerNearby || isPickedUp || isInInventory) return;
+    
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'KeyE' && isPlayerNearby) {
+        // 拾取物品
+        const success = addToInventory(itemId);
+        if (success) {
+          setIsPickedUp(true);
+          // 显示拾取消息
+          showItemPickupMessage(itemData.name || '物品');
+        }
+      }
+    };
+    
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPlayerNearby, isPickedUp, isInInventory, addToInventory, itemId, itemData.name, showItemPickupMessage]);
+  
+  // 动画系统
+  useFrame((state, delta) => {
+    if (isPickedUp || !groupRef.current) return;
+    
+    const time = state.clock.getElapsedTime();
+    
+    // 上下浮动效果
+    if (itemSettings.bobEffect) {
+      const floatOffset = Math.sin(time * itemSettings.floatSpeed) * itemSettings.floatHeight;
+      groupRef.current.position.y = position[1] + floatOffset + ITEM_HEIGHT;
+    }
+    
+    // 旋转效果
+    if (itemSettings.spinEffect && billboardRef.current) {
+      billboardRef.current.rotation.y = time * itemSettings.rotationSpeed;
+    }
+    
+    // 脉动缩放效果
+    if (itemSettings.pulseEffect && billboardRef.current) {
+      const pulseScale = 1.0 + Math.sin(time * 2) * 0.1;
+      billboardRef.current.scale.set(pulseScale, pulseScale, pulseScale);
+    }
+    
+    // 当玩家靠近时的高亮效果
+    if (isPlayerNearby && billboardRef.current) {
+      // 增强光效和脉动
+      const highlightPulse = 1.0 + Math.sin(time * 4) * 0.2;
+      billboardRef.current.scale.set(highlightPulse, highlightPulse, highlightPulse);
+    }
+  });
+  
+  // 如果已拾取，不渲染
+  if (isPickedUp) return null;
   
   return (
     <group 
@@ -912,10 +1194,43 @@ const FloatingItem = ({ position, imagePath, type = 'default' }: {
         {/* 发光效果 */}
         <pointLight 
           distance={1.5} 
-          intensity={0.5} 
+          intensity={isPlayerNearby ? 1.0 : 0.5} 
           color={itemSettings.color} 
           position={[0, 0, 0.1]} 
         />
+        
+        {/* 当玩家靠近时显示提示 */}
+        {isPlayerNearby && (
+          <group position={[0, 1.5, 0]}>
+            <Text
+              position={[0, 0, 0]}
+              fontSize={0.5}
+              color="white"
+              anchorX="center"
+              anchorY="middle"
+              outlineWidth={0.05}
+              outlineColor="black"
+            >
+              按E拾取
+            </Text>
+            <Text
+              position={[0, -0.6, 0]}
+              fontSize={0.4}
+              color={
+                itemData.rarity === 'common' ? 'white' :
+                itemData.rarity === 'uncommon' ? '#44ff44' :
+                itemData.rarity === 'rare' ? '#4444ff' :
+                itemData.rarity === 'epic' ? '#aa44ff' : '#ffaa44'
+              }
+              anchorX="center"
+              anchorY="middle"
+              outlineWidth={0.05}
+              outlineColor="black"
+            >
+              {itemData.name}
+            </Text>
+          </group>
+        )}
       </Billboard>
       
       {/* 阴影 */}
@@ -1124,12 +1439,14 @@ const CaveExit = ({ position, onExitCave }: {
 const Cave = ({ 
   caveData, 
   onExitCave,
-  isCave
+  isCave,
+  pickedItemIds = []
 }: { 
   caveData: CaveData; 
   onExitCave: () => void;
   isCave: boolean;
-}) => {
+  pickedItemIds?: string[];
+}): React.ReactElement => {
   // Calculate cave dimensions based on size
   const caveSize = caveData.size;
   const bounds = {
@@ -1255,79 +1572,96 @@ const Cave = ({
       }
     }
     
-    // Generate stalagmites
-    const generateStalagmites = () => {
-      const stalagmiteCount = Math.floor(10 * caveSize);
-      const stalagmites = [];
-      
-      for (let i = 0; i < stalagmiteCount; i++) {
-        const x = (Math.random() * width - width/2) * 0.8;
-        const z = (Math.random() * depth - depth/2) * 0.8;
-        const stalagmiteHeight = 1 + Math.random() * 2;
-        
-        stalagmites.push(
-          <mesh 
-            key={`stalagmite-${i}`}
-            position={[x, stalagmiteHeight/2, z]}
-            castShadow
-          >
-            <coneGeometry args={[0.3 + Math.random() * 0.4, stalagmiteHeight, 5, 1, false, Math.PI]} />
-            <meshStandardMaterial 
-              color={new THREE.Color(0x554444 + Math.floor(Math.random() * 0x111100))}
-              roughness={1}
-            />
-          </mesh>
-        );
-      }
-      
-      return stalagmites;
-    };
+    // 不需要单独的生成函数，因为我们已经在useMemo中处理了
     
-    // Generate glowing mushrooms as light sources
-    const generateGlowingMushrooms = () => {
-      const mushroomCount = Math.floor(8 * caveSize);
-      const mushrooms = [];
-      
-      // Random colors for mushrooms
-      const colors = [0x88ccff, 0x88ffcc, 0xccff88, 0xffcc88];
-      
-      for (let i = 0; i < mushroomCount; i++) {
-        const x = (Math.random() * width - width/2) * 0.9;
-        const z = (Math.random() * depth - depth/2) * 0.9;
-        const scale = 0.3 + Math.random() * 0.5;
-        const color = colors[Math.floor(Math.random() * colors.length)];
+    // 获取或生成洞穴装饰物
+    const { stalagmites, mushrooms } = useMemo(() => {
+      // 检查缓存中是否已存在该洞穴的装饰物
+      if (!caveDecorationsCache.has(caveData.id)) {
+        console.log(`为洞穴 ${caveData.id} 生成新的装饰物`);
         
-        mushrooms.push(
-          <group key={`mushroom-${i}`} position={[x, 0.01, z]}>
-            {/* Stem */}
-            <mesh position={[0, 0.3 * scale, 0]}>
-              <cylinderGeometry args={[0.1 * scale, 0.15 * scale, 0.6 * scale, 8]} />
-              <meshStandardMaterial color={0xddddcc} />
-            </mesh>
-            
-            {/* Cap */}
-            <mesh position={[0, 0.6 * scale, 0]}>
-              <sphereGeometry args={[0.3 * scale, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        // 为该洞穴生成新的装饰物
+        const stalagmiteCount = Math.floor(10 * caveSize);
+        const stalagmites: React.ReactNode[] = [];
+        
+        // 使用固定种子，确保每次生成相同的结果
+        const seed = caveData.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        const pseudoRandom = (index: number) => {
+          const x = Math.sin(seed * index) * 10000;
+          return x - Math.floor(x);
+        };
+        
+        // 生成石笋
+        for (let i = 0; i < stalagmiteCount; i++) {
+          const x = (pseudoRandom(i * 2) * 2 - 1) * width/2 * 0.8;
+          const z = (pseudoRandom(i * 2 + 1) * 2 - 1) * depth/2 * 0.8;
+          const stalagmiteHeight = 1 + pseudoRandom(i + 100) * 2;
+          
+          stalagmites.push(
+            <mesh 
+              key={`stalagmite-${i}`}
+              position={[x, stalagmiteHeight/2, z]}
+              castShadow
+            >
+              <coneGeometry args={[0.3 + pseudoRandom(i + 200) * 0.4, stalagmiteHeight, 5, 1, false, Math.PI]} />
               <meshStandardMaterial 
-                color={color} 
-                emissive={color} 
-                emissiveIntensity={1.5} 
+                color={new THREE.Color(0x554444 + Math.floor(pseudoRandom(i + 300) * 0x111100))}
+                roughness={1}
               />
             </mesh>
-            
-            {/* Light source */}
-            <pointLight 
-              distance={5 + scale * 5} 
-              intensity={0.8} 
-              color={new THREE.Color(color)} 
-              position={[0, 0.6 * scale, 0]} 
-            />
-          </group>
-        );
+          );
+        }
+        
+        // 生成发光蘑菇
+        const mushroomCount = Math.floor(8 * caveSize);
+        const mushrooms: React.ReactNode[] = [];
+        
+        // Random colors for mushrooms
+        const colors = [0x88ccff, 0x88ffcc, 0xccff88, 0xffcc88];
+        
+        for (let i = 0; i < mushroomCount; i++) {
+          const x = (pseudoRandom(i * 3) * 2 - 1) * width/2 * 0.9;
+          const z = (pseudoRandom(i * 3 + 1) * 2 - 1) * depth/2 * 0.9;
+          const scale = 0.3 + pseudoRandom(i + 400) * 0.5;
+          const colorIndex = Math.floor(pseudoRandom(i + 500) * colors.length);
+          const color = colors[colorIndex];
+          
+          mushrooms.push(
+            <group key={`mushroom-${i}`} position={[x, 0.01, z]}>
+              {/* Stem */}
+              <mesh position={[0, 0.3 * scale, 0]}>
+                <cylinderGeometry args={[0.1 * scale, 0.15 * scale, 0.6 * scale, 8]} />
+                <meshStandardMaterial color={0xddddcc} />
+              </mesh>
+              
+              {/* Cap */}
+              <mesh position={[0, 0.6 * scale, 0]}>
+                <sphereGeometry args={[0.3 * scale, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+                <meshStandardMaterial 
+                  color={color} 
+                  emissive={color} 
+                  emissiveIntensity={1.5} 
+                />
+              </mesh>
+              
+              {/* Light source */}
+              <pointLight 
+                distance={5 + scale * 5} 
+                intensity={0.8} 
+                color={new THREE.Color(color)} 
+                position={[0, 0.6 * scale, 0]} 
+              />
+            </group>
+          );
+        }
+        
+        // 将生成的装饰物存入缓存
+        caveDecorationsCache.set(caveData.id, { stalagmites, mushrooms });
       }
       
-      return mushrooms;
-    };
+      // 返回缓存中的装饰物
+      return caveDecorationsCache.get(caveData.id)!;
+    }, [caveData.id, caveSize, width, depth]);
     
     return (
       <group name="cave-interior">
@@ -1342,11 +1676,9 @@ const Cave = ({
         {/* 添加可见边界 */}
         <BoundaryMarkers />
         
-        {/* Stalagmites */}
-        {generateStalagmites()}
-        
-        {/* Glowing mushrooms */}
-        {generateGlowingMushrooms()}
+        {/* 使用缓存的装饰物 */}
+        {stalagmites}
+        {mushrooms}
         
         {/* Cave exit with ladder/light */}
         <CaveExit 
@@ -1355,18 +1687,24 @@ const Cave = ({
         />
         
         {/* Cave-specific items */}
-        {caveData.caveItems?.map((item) => (
-          <FloatingItem
-            key={item.id}
-            position={item.position}
-            imagePath={
-              item.type === 'weapon' ? weapon : 
-              item.type === 'food' ? food : 
-              item.type === 'shield' ? shield : treasure
-            }
-            type={item.type || 'default'}
-          />
-        ))}
+        {caveData.caveItems?.map((item) => {
+          // 跳过已拾取的物品
+          if (pickedItemIds.includes(item.id)) return null;
+          
+          return (
+            <FloatingItem
+              key={item.id}
+              position={item.position}
+              imagePath={
+                item.type === 'weapon' ? weapon : 
+                item.type === 'food' ? food : 
+                item.type === 'shield' ? shield : treasure
+              }
+              type={item.type || 'default'}
+              itemId={item.id}
+            />
+          );
+        })}
       </group>
     );
   };
@@ -1378,10 +1716,10 @@ const Cave = ({
         <fog attach="fog" args={["#111122", 10, 30 * caveSize]} />
         <ambientLight intensity={0.5} /> {/* Increased ambient light for better visibility */}
         <directionalLight position={[0, 10, 0]} intensity={0.3} /> {/* Add some directional light */}
-        
-        {/* Main cave mesh */}
-        <CaveMesh />
-      </group>
+      
+      {/* Main cave mesh */}
+      <CaveMesh />
+    </group>
     </>
   );
 };
@@ -1391,6 +1729,12 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
   const positionRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
   const [activeCaveId, setActiveCaveId] = useState<string>("surface");
   const lastEntranceRef = useRef<[number, number, number]>([0, 0, 0]);
+  
+  // 物品状态管理 - 跟踪已拾取的物品
+  const { inventory } = React.useContext(GameContext);
+  const pickedItemIds = useMemo(() => {
+    return inventory.map(item => item.itemId);
+  }, [inventory]);
   
   // 当前使用的边界状态
   const [currentBounds, setCurrentBounds] = useState({
@@ -1461,11 +1805,14 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
     return [stone.st1_low003, stone.st2_low003, stone.st3_low003, stone.st4_low003];
   }, [stone]);
   
-  // 生成装饰物和样本物品
-  const [decorations] = useState(() => generateDecorations(currentBounds.maxX - currentBounds.minX, currentBounds.maxZ - currentBounds.minZ));
-   
-  // Generate sample items
-  const [sampleItems] = useState(() => [
+  // 生成装饰物和样本物品 - 使用useMemo确保不会重新生成
+  const decorations = useMemo(() => 
+    generateDecorations(width / 2, height / 2), 
+    [width, height]
+  );
+  
+  // Generate sample items - 使用useMemo确保不会重新生成
+  const sampleItems = useMemo(() => [
     {
       id: 'sword-01',
       name: '武器-剑',
@@ -1494,7 +1841,7 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
       type: 'treasure',
       imagePath: treasure
     },
-  ]);
+  ], []);
   
   // Convert 2D coordinates to 3D space
   const to3D = useRef((x: number, y: number): [number, number, number] => {
@@ -1518,25 +1865,36 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
   // Add camera controller to follow player in both environments
   const CameraController = ({bounds}: {bounds: {minX: number; maxX: number; minZ: number; maxZ: number}}) => {
     const { camera } = useThree();
-    
-    useFrame(() => {
+    const currentZoom = useRef(20);
+
+    useFrame((delta) => {
       if (!positionRef.current) return;
       
+      // 计算目标zoom值
+      const targetZoom = activeCaveId === 'surface' ? 20 : 20/activeCave.size;
+      
+      // 使用线性插值平滑过渡zoom
+      currentZoom.current = THREE.MathUtils.lerp(
+        currentZoom.current,
+        targetZoom,
+        0.1 // 过渡速度系数，值越大过渡越快
+      );
+
       if (activeCaveId === 'surface') {
         // Surface camera position
         camera.position.x = Math.max(bounds.minX+42.5, Math.min(bounds.maxX-42.5, positionRef.current.x));
         camera.position.y = 45;
         camera.position.z = Math.max(bounds.minZ+28.5, Math.min(bounds.maxZ-28.5, positionRef.current.z)) + 45;
-        camera.zoom = 20;
         camera.lookAt(camera.position.x, camera.position.y-45, camera.position.z-45);
       } else {
         // Cave camera position
         camera.position.x = Math.max(bounds.minX+42.5*activeCave.size, Math.min(bounds.maxX-42.5*activeCave.size, positionRef.current.x));
         camera.position.y = 15*activeCave.size;
         camera.position.z = Math.max(bounds.minZ+29*activeCave.size, Math.min(bounds.maxZ-29*activeCave.size, positionRef.current.z)) + 15*activeCave.size;
-        camera.zoom = 20/activeCave.size;
         camera.lookAt(camera.position.x, camera.position.y-15*activeCave.size, camera.position.z-15*activeCave.size);
       }
+      camera.zoom = currentZoom.current;
+      camera.updateProjectionMatrix();
     });
     
     return null;
@@ -1560,9 +1918,11 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
       
       {/* Render either the surface world or a specific cave */}
         {/* Underground cave environment */}
-        <Cave isCave={activeCaveId !== "surface"}
+        <Cave 
+          isCave={activeCaveId !== "surface"}
           caveData={activeCave}
           onExitCave={handleExitCave}
+          pickedItemIds={pickedItemIds}
         />
         {/* Surface world environment */}
         <group visible={activeCaveId === "surface"}>
@@ -1613,6 +1973,9 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
           
           {/* Surface items */}
           {worldItems.map((item) => {
+            // 跳过已拾取的物品
+            if (pickedItemIds.includes(item.id)) return null;
+            
             if (item.position && item.position.x && item.position.y) {
               const itemPos = to3D(item.position.x, item.position.y);
               
@@ -1623,6 +1986,7 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
                     position={itemPos}
                     imagePath={item.imagePath}
                     type={item.type}
+                    itemId={item.id}
                   />
                 );
               }
@@ -1640,6 +2004,9 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
           
           {/* Sample items */}
           {sampleItems.map((item) => {
+            // 跳过已拾取的物品
+            if (pickedItemIds.includes(item.id)) return null;
+            
             if (item.position && item.position.x && item.position.y) {
               const itemPos = to3D(item.position.x, item.position.y);
               return (
@@ -1648,6 +2015,7 @@ const GameScene: React.FC<Game25DProps> = ({ playerPosition, worldItems, width, 
                   position={itemPos}
                   imagePath={item.imagePath}
                   type={item.type}
+                  itemId={item.id}
                 />
               );
             }
@@ -1665,6 +2033,149 @@ const Game25D: React.FC<Game25DProps> = (props) => {
   const [isGameStarted, setIsGameStarted] = useState(false);
   const [fadeState, setFadeState] = useState<'in' | 'out' | 'none'>('none');
   const [sceneReady, setSceneReady] = useState(false);
+  
+  // 玩家库存和状态 - 使用useRef确保状态持久化
+  const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const inventoryRef = useRef<InventoryItem[]>(inventory);
+  
+  // 同步库存状态到ref
+  useEffect(() => {
+    inventoryRef.current = inventory;
+  }, [inventory]);
+  
+  const [playerStats, setPlayerStats] = useState<PlayerStats>({
+    health: 100,
+    maxHealth: 100,
+    attack: 1,
+    defense: 1,
+    speed: 1
+  });
+  
+  // 物品拾取消息
+  const [pickupMessage, setPickupMessage] = useState<string | null>(null);
+  const pickupMessageTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // 添加物品到库存
+  const addToInventory = useCallback((itemId: string) => {
+    // 检查物品是否存在
+    if (!ITEMS_DATA[itemId]) {
+      console.warn(`尝试添加不存在的物品: ${itemId}`);
+      return false;
+    }
+    
+    // 检查物品是否已在库存中
+    const currentInventory = inventoryRef.current;
+    const existingItem = currentInventory.find(item => item.itemId === itemId);
+    
+    // 如果是不可堆叠物品且已存在，则不重复添加
+    if (existingItem && !ITEMS_DATA[itemId].stackable) {
+      console.log(`物品已在库存中: ${itemId}`);
+      return true; // 返回true以便UI显示成功
+    }
+    
+    const itemData = ITEMS_DATA[itemId];
+    
+    setInventory(prev => {
+      // 如果物品可堆叠，检查是否已有该物品
+      if (itemData.stackable) {
+        const existingItemIndex = prev.findIndex(item => item.itemId === itemId);
+        
+        if (existingItemIndex >= 0) {
+          // 已有该物品，检查是否达到最大堆叠数量
+          const existingItem = prev[existingItemIndex];
+          if (existingItem.quantity < itemData.maxStack) {
+            // 可以堆叠
+            const newInventory = [...prev];
+            newInventory[existingItemIndex] = {
+              ...existingItem,
+              quantity: existingItem.quantity + 1
+            };
+            return newInventory;
+          }
+          return prev; // 已达到最大堆叠数量，不再添加
+        }
+      }
+      
+      // 添加新物品
+      return [...prev, { itemId, quantity: 1 }];
+    });
+    
+    // 应用物品效果
+    if (itemData.effects) {
+      setPlayerStats(prev => {
+        const newStats = { ...prev };
+        
+        // 应用各种属性效果
+        if (itemData.effects.health) {
+          newStats.health = Math.min(prev.health + itemData.effects.health, prev.maxHealth);
+        }
+        
+        if (itemData.effects.attack) {
+          newStats.attack += itemData.effects.attack;
+        }
+        
+        if (itemData.effects.defense) {
+          newStats.defense += itemData.effects.defense;
+        }
+        
+        if (itemData.effects.speed) {
+          newStats.speed += itemData.effects.speed;
+        }
+        
+        return newStats;
+      });
+    }
+    
+    return true;
+  }, []);
+  
+  // 从库存中移除物品
+  const removeFromInventory = useCallback((itemId: string, quantity: number = 1) => {
+    let success = false;
+    
+    setInventory(prev => {
+      const existingItemIndex = prev.findIndex(item => item.itemId === itemId);
+      
+      if (existingItemIndex < 0) {
+        return prev; // 物品不存在
+      }
+      
+      const existingItem = prev[existingItemIndex];
+      
+      if (existingItem.quantity <= quantity) {
+        // 移除整个物品
+        success = true;
+        return prev.filter(item => item.itemId !== itemId);
+      } else {
+        // 减少数量
+        success = true;
+        const newInventory = [...prev];
+        newInventory[existingItemIndex] = {
+          ...existingItem,
+          quantity: existingItem.quantity - quantity
+        };
+        return newInventory;
+      }
+    });
+    
+    return success;
+  }, []);
+  
+  // 显示物品拾取消息
+  const showItemPickupMessage = useCallback((itemName: string) => {
+    setPickupMessage(`已拾取: ${itemName}`);
+    
+    // 清除之前的定时器
+    if (pickupMessageTimeoutRef.current) {
+      clearTimeout(pickupMessageTimeoutRef.current);
+    }
+    
+    // 设置新的定时器，3秒后清除消息
+    pickupMessageTimeoutRef.current = setTimeout(() => {
+      setPickupMessage(null);
+      pickupMessageTimeoutRef.current = null;
+    }, 3000);
+  }, []);
   
   // 资源加载完成回调
   const handleAssetsLoaded = useCallback(() => {
@@ -1704,6 +2215,15 @@ const Game25D: React.FC<Game25DProps> = (props) => {
       }, 100);
     }, 300);
   }, []);
+  
+  // 提供游戏上下文值
+  const gameContextValue = useMemo(() => ({
+    inventory,
+    playerStats,
+    addToInventory,
+    removeFromInventory,
+    showItemPickupMessage
+  }), [inventory, playerStats, addToInventory, removeFromInventory, showItemPickupMessage]);
 
   return (
     <div 
@@ -1716,28 +2236,30 @@ const Game25D: React.FC<Game25DProps> = (props) => {
       }}
     >
       {/* 游戏画布 - 改为始终渲染，但可见性由CSS控制 */}
-      <Canvas 
-        shadows 
-        frameloop={isGameStarted || sceneReady ? "always" : "demand"}
-        dpr={[1, 2]}
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          display: 'block',
-          opacity: fadeState === 'in' ? 1 : 0,
-          transition: 'opacity 500ms ease-in-out',
-          visibility: isGameStarted ? 'visible' : 'hidden'
-        }}
-      >
-        <Suspense fallback={null}>
-          <AssetPreloader onLoaded={handleAssetsLoaded} />
-          {/* 始终渲染GameScene，但仅在需要时可见 */}
+      <GameContext.Provider value={gameContextValue}>
+        <Canvas 
+          shadows 
+          frameloop={isGameStarted || sceneReady ? "always" : "demand"}
+          dpr={[1, 2]}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            display: 'block',
+            opacity: fadeState === 'in' ? 1 : 0,
+            transition: 'opacity 500ms ease-in-out',
+            visibility: isGameStarted ? 'visible' : 'hidden'
+          }}
+        >
+          <Suspense fallback={null}>
+            <AssetPreloader onLoaded={handleAssetsLoaded} />
+            {/* 始终渲染GameScene，但仅在需要时可见 */}
           <GameScene {...props} />
-        </Suspense>
-      </Canvas>
+          </Suspense>
+        </Canvas>
+      </GameContext.Provider>
       
       {/* 加载界面 - 添加淡出效果 */}
       {isLoading && (
@@ -1761,25 +2283,124 @@ const Game25D: React.FC<Game25DProps> = (props) => {
       
       {/* Game UI - 添加淡入效果 */}
       {isGameStarted && (
+      <div style={{
+        position: 'absolute',
+        bottom: '10px',
+        left: '10px',
+        padding: '10px',
+        background: 'rgba(0,0,0,0.5)',
+        color: 'white',
+        borderRadius: '5px',
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '14px',
+        pointerEvents: 'none',
+          zIndex: 100,
+          opacity: fadeState === 'in' ? 1 : 0,
+          transition: 'opacity 500ms ease-in-out',
+      }}>
+        <div>WASD: 移动角色</div>
+        <div>SHIFT: 加速移动</div>
+        <div>空格: 与物体交互</div>
+        <div>E: 拾取物品</div>
+      </div>
+      )}
+      
+      {/* 物品拾取消息 */}
+      {pickupMessage && (
         <div style={{
           position: 'absolute',
-          bottom: '10px',
-          left: '10px',
+          top: '20%',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          padding: '10px 20px',
+          background: 'rgba(0,0,0,0.7)',
+          color: '#ffffff',
+          borderRadius: '5px',
+          fontFamily: 'Arial, sans-serif',
+          fontSize: '18px',
+          fontWeight: 'bold',
+          zIndex: 1000,
+          animation: 'fadeInOut 3s ease-in-out'
+        }}>
+          {pickupMessage}
+        </div>
+      )}
+      
+      {/* 库存界面 - 按I键显示/隐藏 */}
+      {isGameStarted && inventory.length > 0 && (
+        <div style={{
+          position: 'absolute',
+          top: '10px',
+          right: '10px',
           padding: '10px',
-          background: 'rgba(0,0,0,0.5)',
+          background: 'rgba(0,0,0,0.7)',
           color: 'white',
           borderRadius: '5px',
           fontFamily: 'Arial, sans-serif',
           fontSize: '14px',
-          pointerEvents: 'none',
           zIndex: 100,
-          opacity: fadeState === 'in' ? 1 : 0,
+          opacity: fadeState === 'in' ? 0.8 : 0,
           transition: 'opacity 500ms ease-in-out',
+          minWidth: '150px'
         }}>
-          <div>WASD: 移动角色</div>
-          <div>空格: 交互</div>
+          <div style={{ fontWeight: 'bold', marginBottom: '5px', borderBottom: '1px solid #555' }}>库存</div>
+          {inventory.map((item, index) => {
+            const itemData = ITEMS_DATA[item.itemId];
+            if (!itemData) return null;
+            
+            return (
+              <div key={index} style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                marginBottom: '3px',
+                color: 
+                  itemData.rarity === 'common' ? 'white' :
+                  itemData.rarity === 'uncommon' ? '#44ff44' :
+                  itemData.rarity === 'rare' ? '#4444ff' :
+                  itemData.rarity === 'epic' ? '#aa44ff' : '#ffaa44'
+              }}>
+                <span style={{ flex: 1 }}>{itemData.name}</span>
+                {item.quantity > 1 && <span>x{item.quantity}</span>}
+              </div>
+            );
+          })}
         </div>
       )}
+      
+      {/* 玩家状态 */}
+      {isGameStarted && (
+        <div style={{
+          position: 'absolute',
+          top: '10px',
+          left: '10px',
+          padding: '10px',
+          background: 'rgba(0,0,0,0.7)',
+          color: 'white',
+          borderRadius: '5px',
+          fontFamily: 'Arial, sans-serif',
+          fontSize: '14px',
+          zIndex: 100,
+          opacity: fadeState === 'in' ? 0.8 : 0,
+          transition: 'opacity 500ms ease-in-out',
+        }}>
+          <div style={{ fontWeight: 'bold', marginBottom: '5px', borderBottom: '1px solid #555' }}>状态</div>
+          <div>生命: {playerStats.health}/{playerStats.maxHealth}</div>
+          <div>攻击: {playerStats.attack}</div>
+          <div>防御: {playerStats.defense}</div>
+          <div>速度: {playerStats.speed}</div>
+        </div>
+      )}
+      
+      <style>
+        {`
+          @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(-20px) translateX(-50%); }
+            10% { opacity: 1; transform: translateY(0) translateX(-50%); }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+          }
+        `}
+      </style>
     </div>
   );
 };
