@@ -5,7 +5,6 @@ import cn.edu.whut.sept.zuul.model.service.GameService;
 import cn.edu.whut.sept.zuul.view.ConsoleView;
 import cn.edu.whut.sept.zuul.view.GameView;
 import cn.edu.whut.sept.zuul.view.SwingView;
-import cn.edu.whut.sept.zuul.view.javafx.JavaFXView;
 
 /**
  * 游戏组件工厂类
@@ -42,12 +41,8 @@ public class GameComponentFactory {
             case CONSOLE:
                 return new ConsoleView();
             case SWING:
-                return new SwingView();
-            case JAVAFX:
-                if (!isJavaFXAvailable()) {
-                    throw new UnsupportedOperationException("JavaFX不可用。请确保运行时环境包含JavaFX模块。");
-                }
-                return new JavaFXView();
+                return new SwingView();            case JAVAFX:
+                throw new UnsupportedOperationException("JavaFX视图正在开发中，敬请期待。");
             default:
                 throw new IllegalArgumentException("不支持的视图类型: " + viewType);
         }
@@ -123,8 +118,7 @@ public class GameComponentFactory {
      */
     public static ViewType[] getSupportedViewTypes() {
         return ViewType.values();
-    }
-      /**
+    }    /**
      * 检查指定的视图类型是否可用
      * 
      * @param viewType 要检查的视图类型
@@ -134,30 +128,13 @@ public class GameComponentFactory {
         try {
             // 对于JavaFX，我们检查类是否存在而不是创建实例
             if (viewType == ViewType.JAVAFX) {
-                return isJavaFXAvailable();
+                return false; // JavaFX暂时不可用，返回false
             }
             createView(viewType);
             return true;
         } catch (Exception e) {
             return false;
-        }
-    }
-      /**
-     * 检查JavaFX是否可用
-     * 
-     * @return 如果JavaFX可用返回true，否则返回false
-     */
-    private static boolean isJavaFXAvailable() {
-        try {
-            Class.forName("javafx.application.Application");
-            Class.forName("javafx.scene.Scene");
-            // 尝试创建一个Platform实例来确保运行时真正可用
-            Class.forName("javafx.application.Platform");
-            return true;
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
-    }
+        }    }
     
     /**
      * 创建完整的游戏组件集合（一键创建）
