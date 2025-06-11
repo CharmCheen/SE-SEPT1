@@ -12,6 +12,8 @@ dist
 dist-react
 dist-electron
 *.local
+src/**/*.js
+src/**/*.d.ts
 
 # Editor directories and files
 .vscode/*

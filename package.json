@@ -1,9 +1,42 @@
 {
   "name": "WorldOfZuul",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "author": "PlayPoker",
   "main": "dist-electron/main.js",
+  "build": {
+    "appId": "com.electron.worldofzuul",
+    "files": [
+        "dist-electron",
+        "dist-react"
+    ],
+    "extraResources": ["dist-electron/preload.cjs"],
+    "mac": {
+        "target": [
+            "dmg"
+        ]
+    },
+    "win": {
+      "icon": "/public/WorldOfZuul.ico",
+        "target": [
+            "portable",
+            "msi"
+        ]
+    },
+    "linux": {
+        "target": [
+            "AppImage"
+        ],
+        "category": "Utility"
+    },
+    "nsis": {
+        "oneClick": false,
+        "allowToChangeInstallationDirectory": true, 
+        "createDesktopShortcut": true, 
+        "createStartMenuShortcut": true 
+    }
+    },
   "scripts": {
     "dev": "npm-run-all --parallel dev:react dev:electron",
     "dev:react": "vite",

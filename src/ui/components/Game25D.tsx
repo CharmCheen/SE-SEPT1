@@ -180,15 +180,15 @@ type DirectionType = typeof Direction[keyof typeof Direction];
 // 预加载资源列表
 const PRELOAD_ASSETS = {
   models: {
-    pikachu: 'src/ui/assets/models/pikachu/pikachu.gltf',
-    tree: 'src/ui/assets/models/items/lowpoly_tree/lowpoly_tree.gltf',
-    stone: 'src/ui/assets/models/items/stone/stone.gltf',
-    flower: 'src/ui/assets/models/items/flower/model_0.obj.gltf',
+    pikachu: 'models/pikachu/pikachu.gltf',
+    tree: 'models/items/lowpoly_tree/lowpoly_tree.gltf',
+    stone: 'models/items/stone/stone.gltf',
+    flower: 'models/items/flower/model_0.obj.gltf',
   },
   fbx: {
-    bush: 'src/ui/assets/models/items/bush/bush.FBX',
-    bamboo: 'src/ui/assets/models/items/bamboo/bamboo.FBX',
-    hemp: 'src/ui/assets/models/items/hemp/hemp.FBX',
+    bush: 'models/items/bush/bush.FBX',
+    bamboo: 'models/items/bamboo/bamboo.FBX',
+    hemp: 'models/items/hemp/hemp.FBX',
   },
   textures: {
     ground_stone: ground_stone,
@@ -199,9 +199,9 @@ const PRELOAD_ASSETS = {
     treasure: treasure,
   },
   tga: {
-    bamboo_diffuse: 'src/ui/assets/models/items/bamboo/diffuse.tga',
-    bush_diffuse: 'src/ui/assets/models/items/bush/diffuse.tga',
-    hemp_diffuse: 'src/ui/assets/models/items/hemp/diffuse.tga',
+    bamboo_diffuse: 'models/items/bamboo/diffuse.tga',
+    bush_diffuse: 'models/items/bush/diffuse.tga',
+    hemp_diffuse: 'models/items/hemp/diffuse.tga',
   }
 };
 
@@ -467,7 +467,7 @@ const Player = ({ playerPosRef, bounds }: {
   bounds: {minX: number; maxX: number; minZ: number; maxZ: number} 
   isCave: boolean;
 }) => {
-  const { scene:pikachu, animations } = useGLTF('src/ui/assets/models/pikachu/pikachu.gltf');
+  const { scene:pikachu, animations } = useGLTF(PRELOAD_ASSETS.models.pikachu);
   const actions = useAnimations(animations, pikachu);
   const [direction, setDirection] = useState<DirectionType>(Direction.DOWN);
   const [isMoving, setIsMoving] = useState(false);
@@ -847,7 +847,7 @@ const generateDecorations = (X:number,Z:number) => {
   const decorations = [];
   const types = ['tree', 'rock', 'grass'];
   
-  // 生成50个随机装饰
+  // 生成400个随机装饰
   for (let i = 0; i < 400; i++) {
     const x = Math.random() * X - X/2;
     const z = Math.random() * Z - Z/2;
@@ -964,7 +964,7 @@ const FloatingItem = ({
   }, [type, itemData]);
   
   // 加载图片纹理
-  const texture = useTexture(imagePath);
+  const texture = assetCache.textures[type];
   
   // 检测玩家是否靠近
   useFrame(({ scene }) => {
