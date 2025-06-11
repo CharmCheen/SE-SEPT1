@@ -2,8 +2,9 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import type { MenuProps } from 'antd';
 import { Image } from 'antd'
 import './Menu.scss'
-
 import { Menu as AntdMenu } from 'antd';
+import start from '/Start.png'
+import settings from '/Settings.png'
 
 const AppMenu: React.FC = () => {
     const navigate = useNavigate();
@@ -22,8 +23,8 @@ const AppMenu: React.FC = () => {
                 selectedKeys={[location.pathname]}  // 动态选中状态
                 onClick={onClick}  // 事件绑定到整个菜单
             >
-                <AntdMenu.Item className='menu-item' key="/game"><Image preview={false} src='/Start.png'/></AntdMenu.Item>
-                <AntdMenu.Item className='menu-item' key="/settings"><Image preview={false} src='/Settings.png'/></AntdMenu.Item>
+                <AntdMenu.Item className='menu-item' key="/game"><Image preview={false} src={start}/></AntdMenu.Item>
+                <AntdMenu.Item className='menu-item' key="/settings"><Image preview={false} src={settings}/></AntdMenu.Item>
             </AntdMenu>
         </div>
     )
